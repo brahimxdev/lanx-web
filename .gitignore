@@ -30,3 +30,4 @@ dist-ssr
 !.env.example
 __pycache__
 /coverage
+/design-system
