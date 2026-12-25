@@ -1,0 +1,58 @@
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
+
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-primary: #1e3a5f;
+  --color-primary-foreground: #ffffff;
+  --color-link: #2563eb;
+  --color-background: #f8fafc;
+  --color-foreground: #0f172a;
+  --color-card: #ffffff;
+  --color-card-foreground: #0f172a;
+  --color-muted: #f1f3f5;
+  --color-muted-foreground: #475569;
+  --color-border: #e4e7eb;
+  --color-input: #7c8ba1;
+  --color-destructive: #dc2626;
+  --color-destructive-foreground: #ffffff;
+  --color-ring: #2563eb;
+
+  --color-status-neutral: #f1f3f5;
+  --color-status-neutral-foreground: #475569;
+  --color-status-active: #eff6ff;
+  --color-status-active-foreground: #1d4ed8;
+  --color-status-success: #ecfdf5;
+  --color-status-success-foreground: #047857;
+  --color-status-danger: #fef2f2;
+  --color-status-danger-foreground: #b91c1c;
+  --color-status-warning: #fffbeb;
+  --color-status-warning-foreground: #b45309;
+
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --radius-control: 8px;
+  --radius-panel: 12px;
+  --default-transition-duration: 150ms;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-ring outline-2 outline-offset-2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
