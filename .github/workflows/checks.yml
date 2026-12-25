@@ -32,6 +32,9 @@ jobs:
       - name: Typecheck
         if: ${{ !cancelled() }}
         run: npm run typecheck
+      - name: API types are current
+        if: ${{ !cancelled() }}
+        run: npm run api:types -- --check
       - name: No private files are tracked
         if: ${{ !cancelled() }}
         run: |

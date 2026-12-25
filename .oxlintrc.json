@@ -2,6 +2,7 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "react", "jsx-a11y", "vitest"],
   "jsPlugins": ["./scripts/lint/oxlint-plugin.js"],
+  "ignorePatterns": ["src/shared/api/schema.d.ts"],
   "rules": {
     "eslint/func-style": ["error", "expression"],
     "eslint/no-console": "error",

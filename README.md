@@ -4,6 +4,7 @@ The web app for [Lanx](https://github.com/brahimxdev/lanx-server), a business op
 
 ```bash
 npm install
+cp .env.example .env
 npm run dev     # http://localhost:5173
 ```
 
@@ -15,6 +16,7 @@ The port is fixed: it is the API's `FRONTEND_DOMAIN` in development.
 | `npm run lint` | Lint, including the import boundaries |
 | `npm run typecheck` | Type-check |
 | `npm test` | Unit and component tests |
+| `npm run api:types` | Regenerate the API types from the published OpenAPI document |
 | `npm run format` | Format with Prettier |
 
 ## Structure
