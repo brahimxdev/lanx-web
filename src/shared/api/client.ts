@@ -8,7 +8,7 @@ import type {
   ResponseObjectMap,
   SuccessResponse,
 } from "openapi-typescript-helpers";
-import { NetworkError, toApiError } from "./api-error";
+import { toApiError, toRequestError } from "./api-error";
 import type { paths } from "./schema";
 
 type Options<Operation> = Omit<FetchOptions<Operation>, "parseAs">;
@@ -38,17 +38,16 @@ interface ApiClientOptions {
   readonly middleware?: readonly Middleware[];
 }
 
-const isAbort = (error: unknown) => error instanceof Error && error.name === "AbortError";
-
 const throwErrors: Middleware = {
   onResponse: async ({ response }) => {
     if (!response.ok) throw await toApiError(response);
   },
-  onError: ({ error }) => (isAbort(error) ? undefined : new NetworkError(error)),
+  onError: ({ error }) => toRequestError(error),
 };
 
 export const createApiClient = ({ baseUrl, middleware = [] }: ApiClientOptions): ApiClient => {
-  const client = createClient<paths>({ baseUrl });
+  // Looked up per call: openapi-fetch would keep the one from before MSW replaces it.
+  const client = createClient<paths>({ baseUrl, fetch: (request) => fetch(request) });
   // Responses pass through in reverse, so the others still see a 401 before it is thrown.
   client.use(throwErrors, ...middleware);
   return client as unknown as ApiClient;

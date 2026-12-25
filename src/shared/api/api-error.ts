@@ -43,6 +43,9 @@ export class NetworkError extends Error {
   }
 }
 
+export const toRequestError = (error: unknown): Error =>
+  error instanceof Error && error.name === "AbortError" ? error : new NetworkError(error);
+
 const problemSchema = z.object({
   errorCode: z.string(),
   detail: z.string().catch(""),
