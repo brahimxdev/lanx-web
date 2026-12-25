@@ -3,3 +3,4 @@ dist
 docs
 .claude
 *.md
+src/shared/api/schema.d.ts
