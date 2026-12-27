@@ -1,0 +1,154 @@
+import { RouterProvider, createMemoryHistory } from "@tanstack/react-router";
+import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { HttpResponse } from "msw";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { answerRefresh, problem, tokensFor } from "@/shared/api/session/__tests__/support";
+
+beforeEach(() => {
+  Object.defineProperty(navigator, "locks", {
+    configurable: true,
+    value: { request: (_name: string, task: () => Promise<unknown>) => task() },
+  });
+  vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
+  // The session is one per page load, so each test loads the app afresh.
+  vi.resetModules();
+});
+
+const open = async (path: string) => {
+  const { createAppRouter } = await import("@/router");
+  const { session } = await import("@/shared/api/session");
+  const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
+  render(<RouterProvider router={router} />);
+  return { router, session };
+};
+
+const signedIn = (userId = "user-1") => HttpResponse.json(tokensFor(userId, "token"));
+const signedOut = () => problem(401, "INVALID_TOKEN");
+const homeHeading = () => screen.findByRole("heading", { name: "Home" });
+
+describe("session states", () => {
+  it("loading: a blank shell, then a spinner after 300 ms", async () => {
+    answerRefresh(() => new Promise<Response>(() => undefined));
+    await open("/");
+    expect(await screen.findByRole("main")).toHaveTextContent("");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Loading");
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+  });
+
+  it("signed in: the app", async () => {
+    answerRefresh(() => signedIn());
+    await open("/");
+
+    expect(await homeHeading()).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
+    expect(screen.getByText("user-1@example.com")).toBeInTheDocument();
+  });
+
+  it("signed out: sign-in, keeping the address asked for", async () => {
+    answerRefresh(signedOut);
+    const { router } = await open("/?tab=a#b");
+
+    expect(await screen.findByRole("heading", { name: "Sign in" })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/sign-in");
+    expect(router.state.location.search).toEqual({ redirectTo: "/?tab=a#b" });
+  });
+
+  it.each([
+    ["a network failure", () => HttpResponse.error()],
+    ["a 503", () => problem(503, "UNAVAILABLE")],
+  ])("unavailable after %s: Retry loads the app", async (_name, failure) => {
+    answerRefresh(failure, () => signedIn());
+    await open("/");
+    expect(await screen.findByRole("heading", { name: "Can’t reach Lanx" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(await homeHeading()).toBeInTheDocument();
+  });
+});
+
+describe("changes while signed in", () => {
+  it("goes to sign-in when the session ends", async () => {
+    answerRefresh(() => signedIn(), signedOut);
+    const { session } = await open("/");
+    await homeHeading();
+    await act(() => session.refresh());
+
+    expect(await screen.findByRole("heading", { name: "Sign in" })).toBeInTheDocument();
+    expect(screen.queryByText("user-1@example.com")).not.toBeInTheDocument();
+  });
+
+  it("replaces the whole shell for another user, but not for the same one", async () => {
+    answerRefresh(() => signedIn());
+    const { session } = await open("/");
+    const heading = await homeHeading();
+    act(() => session.start(tokensFor("user-1", "token-2")));
+    expect(await homeHeading()).toBe(heading);
+    act(() => session.start(tokensFor("user-2", "token-3")));
+
+    expect(await homeHeading()).not.toBe(heading);
+    expect(screen.getByText("user-2@example.com")).toBeInTheDocument();
+  });
+});
+
+describe("returning after sign-in", () => {
+  it("goes back to the page asked for", async () => {
+    answerRefresh(signedOut);
+    const { router, session } = await open("/?tab=a");
+    await screen.findByRole("heading", { name: "Sign in" });
+    act(() => session.start(tokensFor("user-1", "token")));
+
+    expect(await homeHeading()).toBeInTheDocument();
+    expect(router.state.location.href).toBe("/?tab=a");
+  });
+
+  it.each(["//evil.example", "https://evil.example", "/\\evil.example"])(
+    "goes to / instead of %s",
+    async (address) => {
+      answerRefresh(() => signedIn());
+      const { router } = await open(`/sign-in?redirectTo=${encodeURIComponent(address)}`);
+
+      expect(await homeHeading()).toBeInTheDocument();
+      expect(router.state.location.href).toBe("/");
+    },
+  );
+});
+
+describe("pages for anyone", () => {
+  it("shows not found without asking for a session", async () => {
+    const refreshes = answerRefresh(signedOut);
+    await open("/nowhere");
+
+    expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Go to home" })).toHaveAttribute("href", "/");
+    expect(refreshes).toHaveLength(0);
+  });
+
+  it("shows an unexpected error with its request id", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    answerRefresh(() => signedIn());
+    const { ApiError } = await import("@/shared/api/api-error");
+    vi.doMock("@/shared/ui/empty-state", () => ({
+      EmptyState: () => {
+        throw new ApiError({
+          status: 500,
+          code: "INTERNAL",
+          message: "secret detail",
+          requestId: "req-9",
+          retryAfterSeconds: null,
+          fieldErrors: [],
+          problems: [],
+        });
+      },
+    }));
+    await open("/");
+
+    expect(await screen.findByRole("heading", { name: "Something went wrong" })).toBeVisible();
+    expect(screen.getByText("Request ID: req-9")).toBeInTheDocument();
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reload page" })).toBeInTheDocument();
+    vi.doUnmock("@/shared/ui/empty-state");
+  });
+});

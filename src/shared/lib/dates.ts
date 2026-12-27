@@ -1,6 +1,6 @@
 const LOCALE = "en-GB";
 
-const DATE_ONLY = new Intl.DateTimeFormat(LOCALE, { dateStyle: "long", timeZone: "UTC" });
+const DATE_ONLY = new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeZone: "UTC" });
 
 export const todayIn = (timezone: string, now: Date): string =>
   // en-CA writes dates as YYYY-MM-DD.
@@ -19,7 +19,7 @@ export const formatDateOnly = (dateOn: string): string =>
 
 export const formatDateTime = (at: string, timezone: string): string =>
   new Intl.DateTimeFormat(LOCALE, {
-    dateStyle: "long",
+    dateStyle: "medium",
     timeStyle: "short",
     timeZone: timezone,
   }).format(new Date(at));

@@ -1580,6 +1580,7 @@ export interface operations {
                         profession: string | null;
                         professionOther: string | null;
                         professionLabel: string | null;
+                        paymentTermsDays: number;
                         /** Format: uri */
                         logoUrl: string | null;
                         /** Format: uuid */
@@ -1617,6 +1618,7 @@ export interface operations {
                     /** @enum {string|null} */
                     profession?: "web_developer" | "frontend_developer" | "backend_developer" | "mobile_developer" | "software_engineer" | "devops_engineer" | "data_scientist" | "data_analyst" | "game_developer" | "no_code_developer" | "qa_tester" | "graphic_designer" | "ui_ux_designer" | "product_designer" | "brand_designer" | "illustrator" | "motion_designer" | "interior_designer" | "architect" | "fashion_designer" | "copywriter" | "content_writer" | "technical_writer" | "editor_proofreader" | "translator" | "ghostwriter" | "digital_marketer" | "social_media_manager" | "seo_specialist" | "ads_specialist" | "email_marketer" | "pr_specialist" | "photographer" | "videographer" | "video_editor" | "animator" | "audio_engineer" | "music_producer" | "voice_over_artist" | "consultant" | "virtual_assistant" | "project_manager" | "accountant_bookkeeper" | "legal_consultant" | "recruiter" | "coach" | "tutor" | "trainer" | "other" | null;
                     professionOther?: string | null;
+                    paymentTermsDays?: number;
                     /** Format: uuid */
                     logoFileId?: string | null;
                 };
@@ -1644,6 +1646,7 @@ export interface operations {
                         profession: string | null;
                         professionOther: string | null;
                         professionLabel: string | null;
+                        paymentTermsDays: number;
                         /** Format: uri */
                         logoUrl: string | null;
                         /** Format: uuid */

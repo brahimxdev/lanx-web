@@ -1,9 +1,22 @@
 import tailwindcss from "@tailwindcss/vite";
+import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    tanstackRouter({
+      target: "react",
+      autoCodeSplitting: true,
+      // Hot reload would give a route re-imported by a test the last test's components.
+      codeSplittingOptions: { addHmr: !process.env.VITEST },
+      routeFileIgnorePattern: "__tests__",
+      quoteStyle: "double",
+      semicolons: true,
+    }),
+    react(),
+    tailwindcss(),
+  ],
   resolve: { alias: { "@": `${import.meta.dirname}/src` } },
   server: { port: 5173, strictPort: true },
   test: {
