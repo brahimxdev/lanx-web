@@ -6,11 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint --type-aware --deny-warnings src scripts test vite.config.ts",
+    "lint": "oxlint --type-aware --deny-warnings src scripts test e2e vite.config.ts playwright.config.ts",
     "preview": "vite preview",
+    "deploy": "VITE_API_URL=https://api.lanx.brahimx.dev npm run build && wrangler deploy",
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:pr": "node scripts/ci/check-pr.ts",
@@ -31,6 +33,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/router-plugin": "^1.170.3",
     "@testing-library/jest-dom": "^8.0.0",
@@ -49,6 +52,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "~7.1.2",
     "vite": "^8.4.5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   }
 }

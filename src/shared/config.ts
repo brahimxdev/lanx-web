@@ -1,5 +1,8 @@
 import { z } from "zod/mini";
 
+// Zod otherwise tests for eval, which the content policy blocks and reports.
+z.config({ jitless: true });
+
 const isOrigin = (value: string) =>
   URL.canParse(value) &&
   /^https?:$/.test(new URL(value).protocol) &&

@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "lanx-web",
+  "compatibility_date": "2026-12-25",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+  },
+  "routes": [{ "pattern": "app.lanx.brahimx.dev", "custom_domain": true }],
+  // The API accepts one web origin, so no other address could sign in.
+  "workers_dev": false,
+  "preview_urls": false,
+}

@@ -18,6 +18,8 @@ export default defineConfig({
     tailwindcss(),
   ],
   resolve: { alias: { "@": `${import.meta.dirname}/src` } },
+  // The content policy blocks fonts inlined as data: URLs.
+  build: { assetsInlineLimit: 0 },
   server: { port: 5173, strictPort: true },
   test: {
     projects: [

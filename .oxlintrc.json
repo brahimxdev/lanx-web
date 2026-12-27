@@ -17,7 +17,7 @@
   },
   "overrides": [
     {
-      "files": ["vite.config.ts", "scripts/lint/oxlint-plugin.js"],
+      "files": ["vite.config.ts", "playwright.config.ts", "scripts/lint/oxlint-plugin.js"],
       "rules": { "import/no-default-export": "off" }
     },
     {

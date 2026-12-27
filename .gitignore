@@ -31,3 +31,6 @@ dist-ssr
 __pycache__
 /coverage
 /design-system
+/.wrangler
+test-results
+playwright-report

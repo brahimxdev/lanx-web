@@ -1,0 +1,14 @@
+# no-transform stops Cloudflare adding its analytics script, which the policy blocks.
+/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://assets.lanx.brahimx.dev; connect-src https://api.lanx.brahimx.dev https://lanx-prod-private.9eeb65596faed5a317d66e639528528c.r2.cloudflarestorage.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+
+# Without no-transform, so these are still compressed.
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/p/*
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex
