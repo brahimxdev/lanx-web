@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod/mini";
 import { parseConfig } from "../config";
+
+it("stops Zod from using eval, which the content policy blocks", () => {
+  expect(z.config().jitless).toBe(true);
+});
 
 describe("parseConfig", () => {
   it("accepts an origin", () => {
