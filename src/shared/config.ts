@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 
 const isOrigin = (value: string) =>
   URL.canParse(value) &&
@@ -8,7 +8,7 @@ const isOrigin = (value: string) =>
 const envSchema = z.object({
   VITE_API_URL: z
     .string("is not set")
-    .refine(isOrigin, "must be an origin with no path, such as http://localhost:3000"),
+    .check(z.refine(isOrigin, "must be an origin with no path, such as http://localhost:3000")),
 });
 
 export interface Config {

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 
 export interface FieldError {
   readonly path: string;
@@ -48,10 +48,10 @@ export const toRequestError = (error: unknown): Error =>
 
 const problemSchema = z.object({
   errorCode: z.string(),
-  detail: z.string().catch(""),
-  requestId: z.string().nullable().catch(null),
-  errors: z.array(z.object({ path: z.string(), message: z.string() })).catch([]),
-  problems: z.array(z.string()).catch([]),
+  detail: z.catch(z.string(), ""),
+  requestId: z.catch(z.nullable(z.string()), null),
+  errors: z.catch(z.array(z.object({ path: z.string(), message: z.string() })), []),
+  problems: z.catch(z.array(z.string()), []),
 });
 
 const parseJson = (text: string): unknown => {

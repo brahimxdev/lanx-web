@@ -1,18 +1,18 @@
-import { QueryClientProvider } from "@tanstack/react-query";
+import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { queryClient } from "@/shared/api/session";
 import "@/shared/config";
+import { reloadOnPreloadError } from "@/shared/lib/preload-error";
 import "@/shared/ui/theme.css";
-import { App } from "./app";
+import { createAppRouter } from "./router";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing #root element");
 
+reloadOnPreloadError(() => window.location.reload());
+
 createRoot(root).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
+    <RouterProvider router={createAppRouter()} />
   </StrictMode>,
 );

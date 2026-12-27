@@ -4,3 +4,4 @@ docs
 .claude
 *.md
 src/shared/api/schema.d.ts
+src/routeTree.gen.ts

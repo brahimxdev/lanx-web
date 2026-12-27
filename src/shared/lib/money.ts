@@ -80,13 +80,18 @@ export const applyRateBps = (amount: number, bps: number): number => {
 export const sumMinor = (amounts: readonly number[]): number =>
   toMinor(amounts.reduce((total, amount) => total + toBig(amount), 0n));
 
-export const toMoneyInput = (amount: number, minorUnits: number): string => {
+const toDecimalText = (amount: number, minorUnits: number): string => {
   const minor = toBig(amount);
   const negative = minor < 0n;
   const padded = (negative ? -minor : minor).toString().padStart(minorUnits + 1, "0");
   const whole = padded.slice(0, padded.length - minorUnits);
   const decimal = minorUnits === 0 ? whole : `${whole}.${padded.slice(-minorUnits)}`;
   return negative ? `-${decimal}` : decimal;
+};
+
+export const toMoneyInput = (amount: number, minorUnits: number): string => {
+  const [whole = "", ...fraction] = toDecimalText(amount, minorUnits).split(".");
+  return [whole.replace(/\B(?=(?:\d{3})+$)/g, ","), ...fraction].join(".");
 };
 
 export const parseMoney = (text: string, minorUnits: number): number | null => {
@@ -105,4 +110,4 @@ export const formatMoney = (amount: number, currency: MoneyCurrency, locale = "e
     currency: currency.code,
     minimumFractionDigits: currency.minorUnits,
     maximumFractionDigits: currency.minorUnits,
-  }).format(toMoneyInput(amount, currency.minorUnits) as Intl.StringNumericLiteral);
+  }).format(toDecimalText(amount, currency.minorUnits) as Intl.StringNumericLiteral);

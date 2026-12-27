@@ -43,7 +43,7 @@ describe("formatDateOnly", () => {
       const dates = await import("../dates");
 
       expect(new Intl.DateTimeFormat().resolvedOptions().timeZone).toBe(tz);
-      expect(dates.formatDateOnly("2027-01-31")).toBe("31 January 2027");
+      expect(dates.formatDateOnly("2027-01-31")).toBe("31 Jan 2027");
     },
   );
 });
@@ -52,7 +52,7 @@ describe("formatDateTime", () => {
   it("shows the time in the given timezone", () => {
     const at = "2026-12-15T23:30:00.000Z";
 
-    expect(formatDateTime(at, "Asia/Tokyo")).toBe("16 December 2026 at 08:30");
-    expect(formatDateTime(at, "UTC")).toBe("15 December 2026 at 23:30");
+    expect(formatDateTime(at, "Asia/Tokyo")).toBe("16 Dec 2026, 08:30");
+    expect(formatDateTime(at, "UTC")).toBe("15 Dec 2026, 23:30");
   });
 });
