@@ -12,7 +12,7 @@ export const buttonVariants = cva(
         ghost: "text-foreground hover:bg-muted",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
       },
-      size: { default: "h-11 px-5", icon: "size-11" },
+      size: { default: "h-11 px-5", large: "h-12 px-5 text-base", icon: "size-11" },
     },
     defaultVariants: { variant: "primary", size: "default" },
   },

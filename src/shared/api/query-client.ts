@@ -24,6 +24,7 @@ export const createQueryClient = (): QueryClient =>
   new QueryClient({
     defaultOptions: {
       queries: { retry: shouldRetry, retryDelay },
-      mutations: { retry: false },
+      // Offline, a mutation would otherwise wait and be sent later.
+      mutations: { retry: false, networkMode: "always" },
     },
   });

@@ -1,3 +1,4 @@
+import { onlineManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, NetworkError } from "../api-error";
 import { createQueryClient, retryDelay, shouldRetry } from "../query-client";
@@ -79,4 +80,15 @@ describe("createQueryClient", () => {
     expect(await result).toBeInstanceOf(ApiError);
     expect(mutationFn).toHaveBeenCalledTimes(1);
   });
+});
+
+it("sends a mutation at once while offline, so it can fail", async () => {
+  onlineManager.setOnline(false);
+  const send = vi.fn<() => Promise<void>>().mockRejectedValue(new NetworkError(null));
+  const client = createQueryClient();
+  const sent = client.getMutationCache().build(client, { mutationFn: send }).execute(undefined);
+
+  await expect(sent).rejects.toBeInstanceOf(NetworkError);
+  expect(send).toHaveBeenCalledOnce();
+  onlineManager.setOnline(true);
 });
