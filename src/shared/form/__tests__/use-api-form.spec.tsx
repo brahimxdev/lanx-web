@@ -148,6 +148,83 @@ describe("field errors", () => {
   });
 });
 
+describe("validation errors with no field on the page", () => {
+  const profile = z
+    .object({
+      name: z.string().check(z.minLength(1, "Enter your name.")),
+      profession: z.string().check(z.maxLength(3, "Use a shorter profession.")),
+    })
+    .check(z.refine(({ name }) => name !== "nobody", "Choose another name."));
+
+  const ProfileForm = ({
+    profession,
+    showProfession = false,
+    onSubmit,
+  }: {
+    readonly profession: string;
+    readonly showProfession?: boolean;
+    readonly onSubmit: () => Promise<void>;
+  }) => {
+    const apiForm = useApiForm({
+      schema: profile,
+      defaultValues: { name: "", profession },
+      onSubmit,
+    });
+    const { register, formState } = apiForm.form;
+    return (
+      <form {...apiForm.formProps}>
+        <Field label="Name" error={formState.errors.name?.message}>
+          <Input {...register("name")} />
+        </Field>
+        {showProfession && (
+          <Field label="Profession" error={formState.errors.profession?.message}>
+            <Input {...register("profession")} />
+          </Field>
+        )}
+        <FormError form={apiForm} />
+        <SubmitButton isPending={apiForm.isPending}>Send</SubmitButton>
+      </form>
+    );
+  };
+  const name = () => screen.getByRole("textbox", { name: "Name" });
+  const submitted = () => vi.fn<() => Promise<void>>().mockResolvedValue();
+
+  it("shows an error for a field that was hidden", async () => {
+    const onSubmit = submitted();
+    const props = { profession: "too long", onSubmit };
+    const { rerender } = render(<ProfileForm {...props} showProfession />);
+    rerender(<ProfileForm {...props} />);
+    await userEvent.type(name(), "Ada");
+    await userEvent.click(send());
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Use a shorter profession.");
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("shows an error for the whole form, and clears it on the next try", async () => {
+    const onSubmit = submitted();
+    render(<ProfileForm profession="" onSubmit={onSubmit} />);
+    await userEvent.type(name(), "nobody");
+    await userEvent.click(send());
+    expect(await screen.findByRole("alert")).toHaveTextContent("Choose another name.");
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    await userEvent.type(name(), "s");
+    await userEvent.click(send());
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("still leaves an error beside its field when that is on the page", async () => {
+    render(<ProfileForm profession="" onSubmit={submitted()} />);
+    await userEvent.click(send());
+
+    await waitFor(() => expect(name()).toHaveFocus());
+    expect(screen.getAllByRole("alert")).toHaveLength(1);
+    expect(name()).toHaveAccessibleDescription("Enter your name.");
+  });
+});
+
 describe("other failures", () => {
   it.each([
     [

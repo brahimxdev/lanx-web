@@ -1,6 +1,6 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
 import { Check, ChevronDown } from "lucide-react";
-import { type FocusEventHandler, type Ref, useMemo } from "react";
+import { type FocusEventHandler, type Ref, useMemo, useState } from "react";
 import { cn } from "@/shared/lib/cn";
 import { inputClasses } from "./input";
 
@@ -22,6 +22,21 @@ const groupsOf = (options: readonly ComboboxOption[]): readonly OptionGroup[] =>
     groups.set(name, [...(groups.get(name) ?? []), option]);
   }
   return [...groups].map(([name, items]) => ({ name, items }));
+};
+
+const isSameOption = (a: ComboboxOption, b: ComboboxOption | undefined) =>
+  a.value === b?.value && a.label === b.label && a.group === b.group;
+
+/** Base UI resets the text when its items change, so options built again in a render keep their identity. */
+const useStableOptions = (options: readonly ComboboxOption[]): readonly ComboboxOption[] => {
+  const [stable, setStable] = useState(options);
+  const isSame =
+    stable === options ||
+    (stable.length === options.length &&
+      stable.every((option, index) => isSameOption(option, options[index])));
+  if (isSame) return stable;
+  setStable(options);
+  return options;
 };
 
 const ResultCount = () => {
@@ -58,7 +73,7 @@ interface ComboboxProps {
 }
 
 export const Combobox = ({
-  options,
+  options: givenOptions,
   value,
   onChange,
   onBlur,
@@ -67,9 +82,15 @@ export const Combobox = ({
   className,
   ref,
 }: ComboboxProps) => {
+  const options = useStableOptions(givenOptions);
   const isGrouped = options.some(({ group }) => group !== undefined);
   const items = useMemo(() => (isGrouped ? groupsOf(options) : options), [isGrouped, options]);
-  const selected = options.find((option) => option.value === value) ?? null;
+  // A saved value can be missing from the options: still loading, or a timezone's older name.
+  const selected = useMemo(
+    () =>
+      options.find((option) => option.value === value) ?? (value ? { value, label: value } : null),
+    [options, value],
+  );
 
   return (
     <ComboboxPrimitive.Root<ComboboxOption>

@@ -1,22 +1,8 @@
 import { useId } from "react";
 import type { FieldValues, Path } from "react-hook-form";
+import type { FieldError } from "@/shared/api/api-error";
+import { fieldErrorsOf } from "./field-errors";
 import type { ApiForm } from "./use-api-form";
-
-interface Entry {
-  readonly path: string;
-  readonly message: string;
-}
-
-const entriesOf = (errors: object, parent = ""): readonly Entry[] =>
-  Object.entries(errors).flatMap(([key, error]: [string, unknown]) => {
-    if (typeof error !== "object" || error === null) return [];
-    const path = `${parent}${key}`;
-    if ("type" in error && typeof error.type === "string") {
-      const message = "message" in error && typeof error.message === "string" ? error.message : "";
-      return [{ path, message }];
-    }
-    return entriesOf(error, `${path}.`);
-  });
 
 interface ErrorSummaryProps<Input extends FieldValues, Output> {
   readonly form: ApiForm<Input, Output>;
@@ -30,11 +16,14 @@ export const ErrorSummary = <Input extends FieldValues, Output>({
 }: ErrorSummaryProps<Input, Output>) => {
   const titleId = useId();
   const order = Object.keys(labels);
-  const rank = ({ path }: Entry) => (path in labels ? order.indexOf(path) : order.length);
-  const entries = entriesOf(form.formState.errors).toSorted((a, b) => rank(a) - rank(b));
+  const rank = ({ path }: FieldError) => (path in labels ? order.indexOf(path) : order.length);
+  const unplacedPaths = new Set(unplacedErrors.map(({ path }) => path));
+  const entries = fieldErrorsOf(form.formState.errors)
+    .filter(({ path }) => !unplacedPaths.has(path))
+    .toSorted((a, b) => rank(a) - rank(b));
   if (entries.length + unplacedErrors.length === 0) return null;
 
-  const textOf = ({ path, message }: Entry) =>
+  const textOf = ({ path, message }: FieldError) =>
     path in labels ? `${labels[path]}: ${message}` : message;
 
   return (

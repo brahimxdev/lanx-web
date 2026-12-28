@@ -32,9 +32,10 @@ export const FormError = ({
   form: { formError, unplacedErrors, hasSummary },
   words = {},
 }: FormErrorProps) => {
-  if (formError === null) return null;
   if (unplacedErrors.length === 0) {
-    return <ErrorMessage error={formError} message={wordsFor(formError, words)} />;
+    return formError === null ? null : (
+      <ErrorMessage error={formError} message={wordsFor(formError, words)} />
+    );
   }
   return hasSummary ? null : (
     <ErrorMessage

@@ -10,6 +10,7 @@ import {
 } from "react-hook-form";
 import type { z } from "zod/mini";
 import { ApiError, type FieldError } from "@/shared/api/api-error";
+import { fieldErrorsOf } from "./field-errors";
 
 interface ApiFormOptions<Input extends FieldValues, Output> {
   readonly schema: z.core.$ZodType<Output, Input>;
@@ -33,8 +34,9 @@ export interface ApiForm<Input extends FieldValues = FieldValues, Output = unkno
   };
   readonly submit: () => void;
   readonly isPending: boolean;
-  /** The last failure, or null when every error is beside its field. */
+  /** The last failed request, or null when every error is beside its field. */
   readonly formError: unknown;
+  /** Errors from the schema or the API with no field on the page. */
   readonly unplacedErrors: readonly FieldError[];
   readonly hasSummary: boolean;
   readonly summaryRef: RefObject<HTMLElement | null>;
@@ -82,6 +84,11 @@ export const useApiForm = <Input extends FieldValues, Output>({
     setFailure(isPlaced ? null : { error, unplacedErrors });
   };
 
+  const showInvalid = (errors: object) => {
+    const unplacedErrors = fieldErrorsOf(errors).filter(({ path }) => !isOnPage(path));
+    if (unplacedErrors.length > 0) setFailure({ error: null, unplacedErrors });
+  };
+
   const run = async () => {
     // The state alone is too late for a second press before the next render.
     if (isRunning.current) return;
@@ -94,7 +101,7 @@ export const useApiForm = <Input extends FieldValues, Output>({
         } catch (error) {
           showFailure(error);
         }
-      })();
+      }, showInvalid)();
     } finally {
       isRunning.current = false;
       setFinished((count) => count + 1);

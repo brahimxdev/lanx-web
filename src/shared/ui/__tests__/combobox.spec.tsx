@@ -15,6 +15,8 @@ const PROFESSIONS = [
   { value: "developer", label: "Developer", group: "Technical" },
 ];
 
+const noop = () => {};
+
 const setup = (options: readonly ComboboxOption[], initial: string | null = null) => {
   const onChange = vi.fn<(value: string | null) => void>();
   const Harness = () => {
@@ -98,4 +100,51 @@ it("goes back to the chosen label when the text matches nothing", async () => {
 
   await waitFor(() => expect(input).toHaveValue("Africa/Lagos"));
   expect(onChange).not.toHaveBeenCalledWith("zzz");
+});
+
+it.each([
+  ["plain", ZONES, "Africa/Lagos"],
+  ["grouped", PROFESSIONS, "writer"],
+])("keeps what is typed when %s options are built again", async (_name, options, value) => {
+  const Rebuilt = () => (
+    <Field label="Choice">
+      <Combobox options={options.map((option) => ({ ...option }))} value={value} onChange={noop} />
+    </Field>
+  );
+  const { rerender } = render(<Rebuilt />);
+  const input = screen.getByRole<HTMLInputElement>("combobox", { name: "Choice" });
+  await userEvent.click(input);
+  await userEvent.type(input, "{Backspace}");
+  const typed = input.value;
+  rerender(<Rebuilt />);
+
+  expect(input).toHaveValue(typed);
+  expect(screen.getByRole("combobox", { name: "Choice" })).not.toHaveValue(
+    options.find((option) => option.value === value)?.label,
+  );
+});
+
+it("shows a saved value that isn't an option, and still offers every option", async () => {
+  const { input, onChange } = setup(ZONES, "Asia/Kolkata");
+  expect(input).toHaveValue("Asia/Kolkata");
+  await userEvent.click(input);
+  expect(await screen.findAllByRole("option")).toHaveLength(3);
+  await userEvent.click(screen.getByRole("option", { name: "Europe/Paris" }));
+
+  expect(onChange).toHaveBeenLastCalledWith("Europe/Paris");
+  expect(input).toHaveValue("Europe/Paris");
+});
+
+it("shows the label once the options have loaded", async () => {
+  const at = (options: readonly ComboboxOption[]) => (
+    <Field label="Choice">
+      <Combobox options={options} value="writer" onChange={noop} />
+    </Field>
+  );
+  const { rerender } = render(at([]));
+  const input = screen.getByRole("combobox", { name: "Choice" });
+  expect(input).toHaveValue("writer");
+  rerender(at(PROFESSIONS));
+
+  await waitFor(() => expect(input).toHaveValue("Writer"));
 });

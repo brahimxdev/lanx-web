@@ -110,3 +110,35 @@ it("goes once everything is corrected", async () => {
 
   await waitFor(() => expect(screen.queryByRole("region")).not.toBeInTheDocument());
 });
+
+it("lists a validation error for a field that isn't on the page, without a link", async () => {
+  const HiddenForm = () => {
+    const apiForm = useApiForm({
+      schema: z.object({
+        city: z.string().check(z.minLength(1, "Enter a city.")),
+        hidden: z.string().check(z.minLength(1, "Enter the hidden one.")),
+      }),
+      defaultValues: { city: "", hidden: "" },
+      hasSummary: true,
+      onSubmit: () => Promise.resolve(),
+    });
+    const { register, formState } = apiForm.form;
+    return (
+      <form {...apiForm.formProps}>
+        <ErrorSummary form={apiForm} labels={{ city: "City", hidden: "Hidden" }} />
+        <Field label="City" error={formState.errors.city?.message}>
+          <Input {...register("city")} />
+        </Field>
+        <FormError form={apiForm} />
+        <SubmitButton isPending={apiForm.isPending}>Save</SubmitButton>
+      </form>
+    );
+  };
+  render(<HiddenForm />);
+  await save();
+
+  await waitFor(async () => expect(await summary()).toHaveFocus());
+  const links = within(await summary()).getAllByRole("button");
+  expect(links.map((link) => link.textContent)).toEqual(["City: Enter a city."]);
+  expect(screen.getAllByText("Hidden: Enter the hidden one.")).toHaveLength(1);
+});
