@@ -1,0 +1,19 @@
+import { z } from "zod/mini";
+
+export const credentialsSchema = z.object({
+  email: z
+    .string()
+    .check(
+      z.trim(),
+      z.toLowerCase(),
+      z.minLength(1, "Enter your email."),
+      z.maxLength(254, "Use at most 254 characters."),
+      z.email("Enter a valid email, such as ada@example.com."),
+    ),
+  password: z.string().check(
+    z.minLength(1, "Enter your password."),
+    z.refine((password) => Array.from(password).length <= 128, "Use at most 128 characters."),
+  ),
+});
+
+export type Credentials = z.infer<typeof credentialsSchema>;

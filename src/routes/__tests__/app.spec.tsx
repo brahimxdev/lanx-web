@@ -1,9 +1,10 @@
 import { RouterProvider, createMemoryHistory } from "@tanstack/react-router";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { HttpResponse } from "msw";
+import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { answerRefresh, problem, tokensFor } from "@/shared/api/session/__tests__/support";
+import { SIGN_IN, answerRefresh, problem, tokensFor } from "@/shared/api/session/__tests__/support";
+import { server } from "../../../test/server";
 
 beforeEach(() => {
   Object.defineProperty(navigator, "locks", {
@@ -103,6 +104,56 @@ describe("returning after sign-in", () => {
     expect(await homeHeading()).toBeInTheDocument();
     expect(router.state.location.href).toBe("/?tab=a");
   });
+
+  it("signs in with the form, then goes to the page asked for", async () => {
+    answerRefresh(signedOut);
+    server.use(http.post(SIGN_IN, () => signedIn()));
+    const { router } = await open("/?tab=a");
+    await userEvent.type(await screen.findByLabelText("Email"), "ada@example.com");
+    await userEvent.type(screen.getByLabelText("Password"), "secret{Enter}");
+
+    expect(await homeHeading()).toBeInTheDocument();
+    expect(router.state.location.href).toBe("/?tab=a");
+  });
+
+  it("never shows the form to a signed-in user who reloads", async () => {
+    let finish = () => {};
+    answerRefresh(
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve(signedIn());
+        }),
+    );
+    await open("/sign-in");
+    const seen: string[] = [];
+    const observer = new MutationObserver(() => seen.push(document.body.textContent));
+    observer.observe(document.body, { childList: true, subtree: true });
+    expect(await screen.findByRole("status")).toHaveTextContent("Loading");
+    finish();
+
+    expect(await homeHeading()).toBeInTheDocument();
+    observer.disconnect();
+    expect(seen.filter((text) => text.includes("Password"))).toEqual([]);
+  });
+
+  it("goes from a provider's callback to the page asked for", async () => {
+    answerRefresh(() => signedIn());
+    const { router } = await open("/auth/callback?redirectTo=%2F%3Ftab%3Da");
+
+    expect(await homeHeading()).toBeInTheDocument();
+    expect(router.state.location.href).toBe("/?tab=a");
+  });
+
+  it.each(["error=1", "error=", "error=%3Cscript%3E", "error=true"])(
+    "shows the general error for ?%s without asking for a session",
+    async (search) => {
+      const refreshes = answerRefresh(() => signedIn());
+      await open(`/auth/callback?${search}`);
+
+      expect(await screen.findByText("Signing in didn’t work. Try again.")).toBeInTheDocument();
+      expect(refreshes).toHaveLength(0);
+    },
+  );
 
   it.each(["//evil.example", "https://evil.example", "/\\evil.example"])(
     "goes to / instead of %s",

@@ -10,16 +10,17 @@
 
 import { Route as rootRouteImport } from "./routes/__root";
 import { Route as AppRouteImport } from "./routes/_app";
-import { Route as SignInRouteImport } from "./routes/sign-in";
+import { Route as AuthRouteImport } from "./routes/_auth";
 import { Route as AppIndexRouteImport } from "./routes/_app/index";
+import { Route as AuthSignInRouteImport } from "./routes/_auth/sign-in";
+import { Route as AuthAuthCallbackRouteImport } from "./routes/_auth/auth/callback";
 
 const AppRoute = AppRouteImport.update({
   id: "/_app",
   getParentRoute: () => rootRouteImport,
 } as any);
-const SignInRoute = SignInRouteImport.update({
-  id: "/sign-in",
-  path: "/sign-in",
+const AuthRoute = AuthRouteImport.update({
+  id: "/_auth",
   getParentRoute: () => rootRouteImport,
 } as any);
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -27,32 +28,52 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: "/",
   getParentRoute: () => AppRoute,
 } as any);
+const AuthSignInRoute = AuthSignInRouteImport.update({
+  id: "/sign-in",
+  path: "/sign-in",
+  getParentRoute: () => AuthRoute,
+} as any);
+const AuthAuthCallbackRoute = AuthAuthCallbackRouteImport.update({
+  id: "/auth/callback",
+  path: "/auth/callback",
+  getParentRoute: () => AuthRoute,
+} as any);
 
 export interface FileRoutesByFullPath {
   "/": typeof AppIndexRoute;
-  "/sign-in": typeof SignInRoute;
+  "/sign-in": typeof AuthSignInRoute;
+  "/auth/callback": typeof AuthAuthCallbackRoute;
 }
 export interface FileRoutesByTo {
-  "/sign-in": typeof SignInRoute;
   "/": typeof AppIndexRoute;
+  "/sign-in": typeof AuthSignInRoute;
+  "/auth/callback": typeof AuthAuthCallbackRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   "/_app": typeof AppRouteWithChildren;
-  "/sign-in": typeof SignInRoute;
+  "/_auth": typeof AuthRouteWithChildren;
+  "/_auth/sign-in": typeof AuthSignInRoute;
   "/_app/": typeof AppIndexRoute;
+  "/_auth/auth/callback": typeof AuthAuthCallbackRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: "/" | "/sign-in";
+  fullPaths: "/" | "/sign-in" | "/auth/callback";
   fileRoutesByTo: FileRoutesByTo;
-  to: "/sign-in" | "/";
-  id: "__root__" | "/_app" | "/sign-in" | "/_app/";
+  to: "/" | "/sign-in" | "/auth/callback";
+  id:
+    | "__root__"
+    | "/_app"
+    | "/_auth"
+    | "/_auth/sign-in"
+    | "/_app/"
+    | "/_auth/auth/callback";
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren;
-  SignInRoute: typeof SignInRoute;
+  AuthRoute: typeof AuthRouteWithChildren;
 }
 
 declare module "@tanstack/react-router" {
@@ -64,11 +85,11 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppRouteImport;
       parentRoute: typeof rootRouteImport;
     };
-    "/sign-in": {
-      id: "/sign-in";
-      path: "/sign-in";
-      fullPath: "/sign-in";
-      preLoaderRoute: typeof SignInRouteImport;
+    "/_auth": {
+      id: "/_auth";
+      path: "";
+      fullPath: "/";
+      preLoaderRoute: typeof AuthRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/_app/": {
@@ -77,6 +98,20 @@ declare module "@tanstack/react-router" {
       fullPath: "/";
       preLoaderRoute: typeof AppIndexRouteImport;
       parentRoute: typeof AppRoute;
+    };
+    "/_auth/sign-in": {
+      id: "/_auth/sign-in";
+      path: "/sign-in";
+      fullPath: "/sign-in";
+      preLoaderRoute: typeof AuthSignInRouteImport;
+      parentRoute: typeof AuthRoute;
+    };
+    "/_auth/auth/callback": {
+      id: "/_auth/auth/callback";
+      path: "/auth/callback";
+      fullPath: "/auth/callback";
+      preLoaderRoute: typeof AuthAuthCallbackRouteImport;
+      parentRoute: typeof AuthRoute;
     };
   }
 }
@@ -91,9 +126,21 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren);
 
+interface AuthRouteChildren {
+  AuthSignInRoute: typeof AuthSignInRoute;
+  AuthAuthCallbackRoute: typeof AuthAuthCallbackRoute;
+}
+
+const AuthRouteChildren: AuthRouteChildren = {
+  AuthSignInRoute: AuthSignInRoute,
+  AuthAuthCallbackRoute: AuthAuthCallbackRoute,
+};
+
+const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren);
+
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
-  SignInRoute: SignInRoute,
+  AuthRoute: AuthRouteWithChildren,
 };
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

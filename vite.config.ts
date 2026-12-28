@@ -30,7 +30,7 @@ export default defineConfig({
           environment: "jsdom",
           include: ["src/**/*.spec.{ts,tsx}"],
           setupFiles: ["./test/setup.ts"],
-          env: { VITE_API_URL: "http://api.test" },
+          env: { VITE_API_URL: "http://api.test", VITE_OIDC_PROVIDERS: "google,github" },
         },
       },
       {

@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint --type-aware --deny-warnings src scripts test e2e vite.config.ts playwright.config.ts",
     "preview": "vite preview",
-    "deploy": "VITE_API_URL=https://api.lanx.brahimx.dev npm run build && wrangler deploy",
+    "deploy": "VITE_API_URL=https://api.lanx.brahimx.dev VITE_OIDC_PROVIDERS=google,github npm run build && wrangler deploy",
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
