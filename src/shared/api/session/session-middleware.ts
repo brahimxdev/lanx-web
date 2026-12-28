@@ -1,5 +1,6 @@
 import type { Middleware } from "openapi-fetch";
 import { toApiError, toRequestError } from "../api-error";
+import { isTokenRefused } from "./refresh";
 import type { Session } from "./session";
 
 interface Sent {
@@ -8,15 +9,13 @@ interface Sent {
   readonly userId: string | null;
 }
 
-const REFRESHABLE_CODES: readonly string[] = ["EXPIRED_TOKEN", "INVALID_TOKEN"];
-
 const userIdOf = (session: Session) => {
   const state = session.getState();
   return state.status === "signed-in" ? state.user.id : null;
 };
 
 const isTokenRejected = async (response: Response) =>
-  response.status === 401 && REFRESHABLE_CODES.includes((await toApiError(response.clone())).code);
+  response.status === 401 && isTokenRefused(await toApiError(response.clone()));
 
 export const createSessionMiddleware = (session: Session): Middleware => {
   const sent = new WeakMap<Request, Sent>();

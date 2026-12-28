@@ -3,6 +3,8 @@ import { API_URL, server } from "../../../../../test/server";
 import type { TokenResponse, WithLock } from "../refresh";
 
 export const REFRESH = `${API_URL}/api/v1/auth/refresh`;
+export const SIGN_IN = `${API_URL}/api/v1/auth/sign-in`;
+export const PASSWORD = `${API_URL}/api/v1/auth/password`;
 export const SIGN_OUT = `${API_URL}/api/v1/auth/sign-out`;
 
 export const tokensFor = (userId: string, accessToken: string): TokenResponse => ({
