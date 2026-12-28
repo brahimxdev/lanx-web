@@ -1,5 +1,11 @@
-import { createApiClient } from "../client";
-import { requestTokens, shareInFlight, type TokenResponse, type WithLock } from "./refresh";
+import { createApiClient, type ApiClient } from "../client";
+import {
+  isTokenRefused,
+  requestTokens,
+  shareInFlight,
+  type TokenResponse,
+  type WithLock,
+} from "./refresh";
 
 export type User = TokenResponse["user"];
 
@@ -9,6 +15,11 @@ export type SessionState =
   | { readonly status: "signed-out" }
   | { readonly status: "unavailable" };
 
+interface ExchangeCall {
+  readonly client: ApiClient;
+  readonly token: string | null;
+}
+
 export interface Session {
   readonly getState: () => SessionState;
   readonly subscribe: (listener: () => void) => () => void;
@@ -16,6 +27,8 @@ export interface Session {
   readonly load: () => Promise<void>;
   readonly start: (tokens: TokenResponse) => void;
   readonly refresh: () => Promise<void>;
+  readonly exchange: (request: (call: ExchangeCall) => Promise<TokenResponse>) => Promise<void>;
+  readonly updateUser: (user: User) => void;
   readonly signOut: () => Promise<void>;
 }
 
@@ -68,6 +81,26 @@ export const createSession = ({
     else end();
   });
 
+  const isSignedInAs = (userId: string) => state.status === "signed-in" && state.user.id === userId;
+
+  const exchange: Session["exchange"] = async (request) => {
+    const userId = state.status === "signed-in" ? state.user.id : null;
+    const attempt = () => withLock(async () => start(await request({ client, token })));
+    try {
+      await attempt();
+    } catch (error) {
+      if (!isTokenRefused(error)) throw error;
+      // Outside the lock, which refresh takes itself.
+      await refresh();
+      if (userId === null || !isSignedInAs(userId)) throw error;
+      await attempt();
+    }
+  };
+
+  const updateUser = (user: User) => {
+    if (isSignedInAs(user.id)) setState({ status: "signed-in", user });
+  };
+
   const load = async () => {
     if (state.status === "signed-in" || state.status === "signed-out") return;
     if (state.status === "unavailable") setState({ status: "loading" });
@@ -100,6 +133,8 @@ export const createSession = ({
     load,
     start,
     refresh,
+    exchange,
+    updateUser,
     signOut,
   };
 };
