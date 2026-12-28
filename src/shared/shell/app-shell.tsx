@@ -1,9 +1,9 @@
 import { useRouterState } from "@tanstack/react-router";
 import { type ReactNode, type RefObject, useEffect, useRef } from "react";
 import type { User } from "@/shared/api/session";
+import { Logo } from "@/shared/ui/logo";
 import { PageBanner } from "@/shared/ui/page-header";
 import { Toaster } from "@/shared/ui/toast";
-import { Wordmark } from "@/shared/ui/wordmark";
 import { AccountMenu } from "./account-menu";
 import { MobileMenu } from "./mobile-menu";
 import { type NavItem, NavLinks } from "./nav-links";
@@ -17,12 +17,12 @@ interface ShellFrameProps {
 
 export const ShellFrame = ({ sidebar, topBarAction, mainRef, children }: ShellFrameProps) => (
   <div className="flex min-h-dvh flex-col lg:flex-row">
-    <div className="border-border bg-card sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-y-auto border-r px-4 pt-6 pb-4 lg:flex">
-      <Wordmark className="px-3 pb-6" />
+    <div className="border-border bg-sidebar sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-y-auto border-r px-4 pt-6 pb-4 lg:flex">
+      <Logo className="mx-3 mb-6 self-start" />
       {sidebar}
     </div>
     <header className="border-border bg-card flex h-14 shrink-0 items-center justify-between border-b pr-1.5 pl-4 md:h-16 md:pr-5.5 md:pl-8 lg:hidden">
-      <Wordmark />
+      <Logo />
       {topBarAction}
     </header>
     <main
@@ -63,7 +63,7 @@ export const AppShell = ({ user, nav, banner, children }: AppShellProps) => {
       <button
         type="button"
         onClick={() => mainRef.current?.focus()}
-        className="bg-primary text-primary-foreground rounded-control sr-only z-50 text-sm font-semibold focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:px-5 focus:py-3"
+        className="bg-primary text-primary-foreground rounded-button sr-only z-50 text-sm font-semibold focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:px-5 focus:py-3"
       >
         Skip to content
       </button>

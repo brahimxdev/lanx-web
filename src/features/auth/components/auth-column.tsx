@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { Wordmark } from "@/shared/ui/wordmark";
+import { Logo } from "@/shared/ui/logo";
 
 export const AuthColumn = ({ children }: { readonly children: ReactNode }) => (
   <main className="flex min-h-dvh flex-col items-center px-4 py-8 sm:justify-center">
     <div className="flex w-full max-w-100 flex-col gap-6">
-      <Wordmark className="text-[28px]/9" />
+      <Logo className="h-9 self-start" />
       {children}
     </div>
   </main>

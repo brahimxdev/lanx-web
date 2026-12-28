@@ -21,7 +21,7 @@ export const NavLinks = ({ items, onNavigate }: NavLinksProps) => (
             to={to}
             activeOptions={{ exact: to === "/" }}
             onClick={onNavigate}
-            className="text-muted-foreground hover:bg-muted aria-[current=page]:bg-muted aria-[current=page]:text-foreground aria-[current=page]:[&_svg]:text-primary rounded-control flex h-11 items-center gap-3 px-3 text-sm font-medium transition-colors aria-[current=page]:font-semibold lg:h-10"
+            className="text-muted-foreground hover:bg-border aria-[current=page]:bg-border aria-[current=page]:text-foreground aria-[current=page]:[&_svg]:text-primary rounded-control flex h-11 items-center gap-3 px-3 text-sm font-medium transition-colors aria-[current=page]:font-semibold lg:h-10"
           >
             <Icon aria-hidden strokeWidth={1.75} className="size-5 shrink-0" />
             {label}

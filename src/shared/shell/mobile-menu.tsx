@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import type { User } from "@/shared/api/session";
 import { buttonVariants } from "@/shared/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/shared/ui/dialog";
-import { Wordmark } from "@/shared/ui/wordmark";
+import { Logo } from "@/shared/ui/logo";
 import { AccountMenu } from "./account-menu";
 import { type NavItem, NavLinks } from "./nav-links";
 
@@ -33,7 +33,7 @@ export const MobileMenu = ({ nav, user }: MobileMenuProps) => {
       <DialogContent
         side="left"
         closeLabel="Close menu"
-        title={<Wordmark className="pl-3" />}
+        title={<Logo className="ml-3" />}
         finalFocus={() =>
           hasNavigated.current ? document.querySelector<HTMLElement>("main h1") : true
         }
