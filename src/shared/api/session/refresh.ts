@@ -10,6 +10,11 @@ export type WithLock = <T>(task: () => Promise<T>) => Promise<T>;
 export const withRefreshLock: WithLock = async (task) =>
   await navigator.locks.request("lanx-refresh", task);
 
+const REFRESHABLE_CODES: readonly string[] = ["EXPIRED_TOKEN", "INVALID_TOKEN"];
+
+export const isTokenRefused = (error: unknown): boolean =>
+  error instanceof ApiError && error.status === 401 && REFRESHABLE_CODES.includes(error.code);
+
 export const shareInFlight = <T>(task: () => Promise<T>): (() => Promise<T>) => {
   let inFlight: Promise<T> | null = null;
   return () => {
