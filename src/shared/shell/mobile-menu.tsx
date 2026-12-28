@@ -11,10 +11,11 @@ import { type NavItem, NavLinks } from "./nav-links";
 interface MobileMenuProps {
   readonly nav: readonly NavItem[];
   readonly user: User;
+  readonly businessName?: string | null | undefined;
   readonly settingsTo: LinkProps["to"];
 }
 
-export const MobileMenu = ({ nav, user, settingsTo }: MobileMenuProps) => {
+export const MobileMenu = ({ nav, user, businessName, settingsTo }: MobileMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const hasNavigated = useRef(false);
 
@@ -46,7 +47,12 @@ export const MobileMenu = ({ nav, user, settingsTo }: MobileMenuProps) => {
         }
       >
         <NavLinks items={nav} onNavigate={closeAfterNavigation} />
-        <AccountMenu user={user} settingsTo={settingsTo} onNavigate={closeAfterNavigation} />
+        <AccountMenu
+          user={user}
+          businessName={businessName}
+          settingsTo={settingsTo}
+          onNavigate={closeAfterNavigation}
+        />
       </DialogContent>
     </Dialog>
   );

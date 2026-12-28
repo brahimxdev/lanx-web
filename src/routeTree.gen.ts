@@ -19,6 +19,7 @@ import { Route as AuthSignInRouteImport } from "./routes/_auth/sign-in";
 import { Route as AuthSignUpRouteImport } from "./routes/_auth/sign-up";
 import { Route as AuthVerifyEmailRouteImport } from "./routes/_auth/verify-email";
 import { Route as AppSettingsIndexRouteImport } from "./routes/_app/settings/index";
+import { Route as AppSettingsBusinessRouteImport } from "./routes/_app/settings/business";
 import { Route as AppSettingsProfileRouteImport } from "./routes/_app/settings/profile";
 import { Route as AuthAuthCallbackRouteImport } from "./routes/_auth/auth/callback";
 
@@ -70,6 +71,11 @@ const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
   path: "/",
   getParentRoute: () => AppSettingsRouteRoute,
 } as any);
+const AppSettingsBusinessRoute = AppSettingsBusinessRouteImport.update({
+  id: "/business",
+  path: "/business",
+  getParentRoute: () => AppSettingsRouteRoute,
+} as any);
 const AppSettingsProfileRoute = AppSettingsProfileRouteImport.update({
   id: "/profile",
   path: "/profile",
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   "/sign-in": typeof AuthSignInRoute;
   "/sign-up": typeof AuthSignUpRoute;
   "/verify-email": typeof AuthVerifyEmailRoute;
+  "/settings/business": typeof AppSettingsBusinessRoute;
   "/settings/profile": typeof AppSettingsProfileRoute;
   "/auth/callback": typeof AuthAuthCallbackRoute;
   "/settings/": typeof AppSettingsIndexRoute;
@@ -100,6 +107,7 @@ export interface FileRoutesByTo {
   "/sign-in": typeof AuthSignInRoute;
   "/sign-up": typeof AuthSignUpRoute;
   "/verify-email": typeof AuthVerifyEmailRoute;
+  "/settings/business": typeof AppSettingsBusinessRoute;
   "/settings/profile": typeof AppSettingsProfileRoute;
   "/auth/callback": typeof AuthAuthCallbackRoute;
   "/settings": typeof AppSettingsIndexRoute;
@@ -115,6 +123,7 @@ export interface FileRoutesById {
   "/_auth/sign-up": typeof AuthSignUpRoute;
   "/_auth/verify-email": typeof AuthVerifyEmailRoute;
   "/_app/": typeof AppIndexRoute;
+  "/_app/settings/business": typeof AppSettingsBusinessRoute;
   "/_app/settings/profile": typeof AppSettingsProfileRoute;
   "/_auth/auth/callback": typeof AuthAuthCallbackRoute;
   "/_app/settings/": typeof AppSettingsIndexRoute;
@@ -129,6 +138,7 @@ export interface FileRouteTypes {
     | "/sign-in"
     | "/sign-up"
     | "/verify-email"
+    | "/settings/business"
     | "/settings/profile"
     | "/auth/callback"
     | "/settings/";
@@ -140,6 +150,7 @@ export interface FileRouteTypes {
     | "/sign-in"
     | "/sign-up"
     | "/verify-email"
+    | "/settings/business"
     | "/settings/profile"
     | "/auth/callback"
     | "/settings";
@@ -154,6 +165,7 @@ export interface FileRouteTypes {
     | "/_auth/sign-up"
     | "/_auth/verify-email"
     | "/_app/"
+    | "/_app/settings/business"
     | "/_app/settings/profile"
     | "/_auth/auth/callback"
     | "/_app/settings/";
@@ -236,6 +248,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppSettingsIndexRouteImport;
       parentRoute: typeof AppSettingsRouteRoute;
     };
+    "/_app/settings/business": {
+      id: "/_app/settings/business";
+      path: "/business";
+      fullPath: "/settings/business";
+      preLoaderRoute: typeof AppSettingsBusinessRouteImport;
+      parentRoute: typeof AppSettingsRouteRoute;
+    };
     "/_app/settings/profile": {
       id: "/_app/settings/profile";
       path: "/profile";
@@ -254,11 +273,13 @@ declare module "@tanstack/react-router" {
 }
 
 interface AppSettingsRouteRouteChildren {
+  AppSettingsBusinessRoute: typeof AppSettingsBusinessRoute;
   AppSettingsProfileRoute: typeof AppSettingsProfileRoute;
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute;
 }
 
 const AppSettingsRouteRouteChildren: AppSettingsRouteRouteChildren = {
+  AppSettingsBusinessRoute: AppSettingsBusinessRoute,
   AppSettingsProfileRoute: AppSettingsProfileRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
 };

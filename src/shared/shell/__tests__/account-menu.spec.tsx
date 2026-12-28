@@ -11,19 +11,22 @@ import { type User, session, useSession } from "@/shared/api/session";
 import { tokensFor } from "@/shared/api/session/__tests__/support";
 import { AccountMenu } from "../account-menu";
 
-const Menu = () => {
+const Menu = ({ businessName }: { readonly businessName?: string | null | undefined }) => {
   const state = useSession();
   return state.status === "signed-in" ? (
-    <AccountMenu user={state.user} settingsTo="/settings" />
+    <AccountMenu user={state.user} businessName={businessName} settingsTo="/settings" />
   ) : null;
 };
 
-const open = async (changes: Partial<User> = {}) => {
+const open = async (changes: Partial<User> = {}, businessName?: string | null) => {
   const tokens = tokensFor("user-1", "token");
   const user = { ...tokens.user, lastName: "Obi", ...changes };
   session.start({ ...tokens, user });
   const router = createRouter({
-    routeTree: createRootRoute({ component: Menu, notFoundComponent: () => null }),
+    routeTree: createRootRoute({
+      component: () => <Menu businessName={businessName} />,
+      notFoundComponent: () => null,
+    }),
     history: createMemoryHistory({ initialEntries: ["/"] }),
   });
   render(<RouterProvider router={router as never} />);
@@ -51,6 +54,16 @@ it("shows the initials for a photo that doesn't load, and tries a new one", asyn
   act(() => session.updateUser({ ...user, avatarUrl: "https://a.test/2.webp" }));
 
   expect(photoIn(button)).toHaveAttribute("src", "https://a.test/2.webp");
+});
+
+it.each([
+  ["Okafor Studio", "Okafor Studio"],
+  [null, "user-1@example.com"],
+  [undefined, "user-1@example.com"],
+])("with the business name %j, shows %s under the name", async (businessName, shown) => {
+  const { button } = await open({}, businessName);
+
+  expect(button).toHaveTextContent(new RegExp(`Ada Obi${shown}$`));
 });
 
 it("goes to Settings by keyboard", async () => {

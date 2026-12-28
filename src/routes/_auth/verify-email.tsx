@@ -8,8 +8,8 @@ interface VerifyEmailSearch {
 }
 
 const VerifyEmail = () => {
-  const { token, redirectTo } = Route.useSearch();
-  return <VerifyEmailPage token={token} redirectTo={redirectTo} />;
+  const { token, setup = false, redirectTo } = Route.useSearch();
+  return <VerifyEmailPage token={token} isSetup={setup} redirectTo={redirectTo} />;
 };
 
 export const Route = createFileRoute("/_auth/verify-email")({

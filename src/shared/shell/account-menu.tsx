@@ -15,11 +15,13 @@ const signOut = async () => {
 
 interface AccountMenuProps {
   readonly user: User;
+  /** Shown under the name. The email stands in until there is one. */
+  readonly businessName?: string | null | undefined;
   readonly settingsTo: LinkProps["to"];
   readonly onNavigate?: () => void;
 }
 
-export const AccountMenu = ({ user, settingsTo, onNavigate }: AccountMenuProps) => (
+export const AccountMenu = ({ user, businessName, settingsTo, onNavigate }: AccountMenuProps) => (
   <div className="border-border -mb-1 border-t pt-1">
     <Menu>
       <MenuTrigger className="hover:bg-border rounded-control flex w-full cursor-pointer items-center gap-3 px-3 py-2 text-left transition-colors">
@@ -29,7 +31,9 @@ export const AccountMenu = ({ user, settingsTo, onNavigate }: AccountMenuProps) 
           <span className="truncate text-sm font-semibold">
             {[user.firstName, user.lastName].filter(Boolean).join(" ")}
           </span>
-          <span className="text-muted-foreground truncate text-xs">{user.email}</span>
+          <span className="text-muted-foreground truncate text-xs">
+            {businessName || user.email}
+          </span>
         </span>
       </MenuTrigger>
       <MenuContent side="top">

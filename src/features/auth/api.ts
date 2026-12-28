@@ -58,7 +58,7 @@ export const useVerifyCode = () => {
     mutationFn: async (code: string) => {
       const { data } = await api.POST("/api/v1/auth/email/verify-code", { body: { code } });
       // An answer from before the code was accepted would undo the update.
-      await queryClient.cancelQueries({ queryKey: currentUserKey });
+      await queryClient.cancelQueries({ queryKey: currentUserKey, exact: true });
       session.updateUser(data);
     },
     gcTime: 0,
