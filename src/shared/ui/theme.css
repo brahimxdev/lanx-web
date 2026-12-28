@@ -6,34 +6,36 @@
   --color-transparent: transparent;
   --color-current: currentColor;
 
-  --color-primary: #1e3a5f;
+  --color-primary: #0e6b73;
   --color-primary-foreground: #ffffff;
-  --color-link: #2563eb;
-  --color-background: #f8fafc;
-  --color-foreground: #0f172a;
+  --color-link: #0e6b73;
+  --color-background: #ffffff;
+  --color-sidebar: #f4f7f6;
+  --color-foreground: #14201f;
   --color-card: #ffffff;
-  --color-card-foreground: #0f172a;
-  --color-muted: #f1f3f5;
-  --color-muted-foreground: #475569;
-  --color-border: #e4e7eb;
-  --color-input: #7c8ba1;
-  --color-destructive: #dc2626;
+  --color-card-foreground: #14201f;
+  --color-muted: #edf2f1;
+  --color-muted-foreground: #5c6b6a;
+  --color-border: #e3e9e8;
+  --color-input: #7f8f8d;
+  --color-destructive: #b4232f;
   --color-destructive-foreground: #ffffff;
-  --color-ring: #2563eb;
+  --color-ring: #0e6b73;
 
-  --color-status-neutral: #f1f3f5;
-  --color-status-neutral-foreground: #475569;
-  --color-status-active: #eff6ff;
-  --color-status-active-foreground: #1d4ed8;
-  --color-status-success: #ecfdf5;
-  --color-status-success-foreground: #047857;
-  --color-status-danger: #fef2f2;
-  --color-status-danger-foreground: #b91c1c;
-  --color-status-warning: #fffbeb;
-  --color-status-warning-foreground: #b45309;
+  --color-status-neutral: #edf2f1;
+  --color-status-neutral-foreground: #5c6b6a;
+  --color-status-active: #e9f0fa;
+  --color-status-active-foreground: #2a5da8;
+  --color-status-success: #e5f4eb;
+  --color-status-success-foreground: #1b7040;
+  --color-status-danger: #fcebec;
+  --color-status-danger-foreground: #b4232f;
+  --color-status-warning: #fdf2df;
+  --color-status-warning-foreground: #8a4b08;
 
   --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
   --radius-control: 8px;
+  --radius-button: 8px;
   --radius-panel: 12px;
   --default-transition-duration: 150ms;
 }

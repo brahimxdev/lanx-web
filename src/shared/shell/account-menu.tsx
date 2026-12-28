@@ -17,7 +17,7 @@ const initialsOf = ({ firstName, lastName }: User): string =>
 export const AccountMenu = ({ user }: { readonly user: User }) => (
   <div className="border-border -mb-1 border-t pt-1">
     <Menu>
-      <MenuTrigger className="hover:bg-muted rounded-control flex w-full cursor-pointer items-center gap-3 px-3 py-2 text-left transition-colors">
+      <MenuTrigger className="hover:bg-border rounded-control flex w-full cursor-pointer items-center gap-3 px-3 py-2 text-left transition-colors">
         <span
           aria-hidden
           className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold"

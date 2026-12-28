@@ -1,6 +1,6 @@
 # Lanx design system
 
-**Status:** Approved 2026-12-25.
+**Status:** Approved 2026-12-25. Colours, logo and auth pages changed 2026-12-28 (ADR-0006).
 
 Generated with UI UX Pro Max 2.15.0 (match: "Invoice & Billing Tool"), then edited for Lanx. Don't regenerate it with `--force`: that discards these edits. If `pages/<page>.md` exists, its rules override this file.
 
@@ -8,21 +8,24 @@ Generated with UI UX Pro Max 2.15.0 (match: "Invoice & Billing Tool"), then edit
 
 Minimal, flat and calm. Documents, amounts and the next action stand out; everything else stays quiet. No gradients, 3D effects or decorative motion.
 
+One exception: the auth pages are dark, with a slow moving light behind the card. It stops under `prefers-reduced-motion`.
+
 ## Colours
 
 Components use token names, never raw hex. Text pairs meet 4.5:1.
 
 | Token | Hex | Use |
 |---|---|---|
-| `primary` / `primary-foreground` | `#1E3A5F` / `#FFFFFF` | Main action on a page |
-| `link` | `#2563EB` | Links, selected states |
-| `background` / `foreground` | `#F8FAFC` / `#0F172A` | Page |
-| `card` / `card-foreground` | `#FFFFFF` / `#0F172A` | Panels, documents |
-| `muted` / `muted-foreground` | `#F1F3F5` / `#475569` | Secondary surfaces and text |
-| `border` | `#E4E7EB` | Dividers, panel edges |
-| `input` | `#7C8BA1` | Field borders (3:1 or better) |
-| `destructive` / `destructive-foreground` | `#DC2626` / `#FFFFFF` | Delete, void |
-| `ring` | `#2563EB` | Focus ring |
+| `primary` / `primary-foreground` | `#0E6B73` / `#FFFFFF` | Main action on a page |
+| `link` | `#0E6B73` | Links, selected states |
+| `background` / `foreground` | `#FFFFFF` / `#14201F` | Page |
+| `sidebar` | `#F4F7F6` | App sidebar |
+| `card` / `card-foreground` | `#FFFFFF` / `#14201F` | Panels, documents |
+| `muted` / `muted-foreground` | `#EDF2F1` / `#5C6B6A` | Secondary surfaces and text |
+| `border` | `#E3E9E8` | Dividers, panel edges; hover and selected items in the sidebar and app menu, where `muted` is too faint |
+| `input` | `#7F8F8D` | Field borders (3:1 or better) |
+| `destructive` / `destructive-foreground` | `#B4232F` / `#FFFFFF` | Delete, void |
+| `ring` | `#0E6B73` | Focus ring |
 
 The generator suggested `#059669` for main buttons. White text on it is only 3.77:1, so green is kept for success states.
 
@@ -32,11 +35,19 @@ Always shown with a text label.
 
 | Token | Statuses | Text | Background |
 |---|---|---|---|
-| `status-neutral` | Draft, archived, void | `#475569` | `#F1F3F5` |
-| `status-active` | Sent, active | `#1D4ED8` | `#EFF6FF` |
-| `status-success` | Accepted, signed, completed | `#047857` | `#ECFDF5` |
-| `status-danger` | Declined | `#B91C1C` | `#FEF2F2` |
-| `status-warning` | Expired, overdue | `#B45309` | `#FFFBEB` |
+| `status-neutral` | Draft, archived, void | `#5C6B6A` | `#EDF2F1` |
+| `status-active` | Sent, active | `#2A5DA8` | `#E9F0FA` |
+| `status-success` | Accepted, signed, completed | `#1B7040` | `#E5F4EB` |
+| `status-danger` | Declined | `#B4232F` | `#FCEBEC` |
+| `status-warning` | Expired, overdue | `#8A4B08` | `#FDF2DF` |
+
+## Logo
+
+The pan: an L whose foot is a scale pan, with a coin above it. Use the `Logo` component, never text.
+
+- `full` is the pan and the name. `mark` is the pan alone, for small or square spaces.
+- The pan and letters take the text colour; the coin takes `link`. Don't recolour, stretch, outline or add effects.
+- 28 px high in the app, 36 px on message pages. Never below 16 px.
 
 ## Typography
 

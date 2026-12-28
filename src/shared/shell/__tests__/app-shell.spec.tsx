@@ -69,6 +69,15 @@ describe("AppShell", () => {
     expect(screen.getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
   });
 
+  it("shows the logo in the sidebar, the top bar and the mobile menu", async () => {
+    await setup();
+    expect(screen.getAllByRole("img", { name: "Lanx" })).toHaveLength(2);
+    await userEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    const dialog = await screen.findByRole("dialog");
+
+    expect(within(dialog).getByRole("img", { name: "Lanx" })).toBeInTheDocument();
+  });
+
   it("opens and closes the mobile menu by keyboard, returning focus", async () => {
     await setup();
     const trigger = screen.getByRole("button", { name: "Open menu" });
