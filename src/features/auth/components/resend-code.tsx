@@ -1,11 +1,12 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { FormError } from "@/shared/form/form-error";
+import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
 import { useResendCode } from "../api";
 
 const WAIT_MS = 60_000;
 
-const useCountdown = () => {
+export const useCountdown = () => {
   const [endsAt, setEndsAt] = useState(0);
   const [now, setNow] = useState(0);
   const isRunning = endsAt > now;
@@ -23,6 +24,50 @@ const useCountdown = () => {
   return { secondsLeft: isRunning ? Math.ceil((endsAt - now) / 1000) : 0, start };
 };
 
+interface ResendButtonProps {
+  readonly isPending: boolean;
+  readonly secondsLeft: number;
+  readonly onClick: () => void;
+}
+
+export const ResendButton = ({ isPending, secondsLeft, onClick }: ResendButtonProps) => (
+  <Button
+    variant="ghost"
+    disabled={isPending || secondsLeft > 0}
+    focusableWhenDisabled
+    onClick={onClick}
+    className="text-link data-disabled:text-muted-foreground px-0 hover:bg-transparent hover:underline data-disabled:pointer-events-none"
+  >
+    Send a new code
+    {secondsLeft > 0 && (
+      <span aria-hidden className="-ml-1 tabular-nums">
+        in {secondsLeft} s
+      </span>
+    )}
+  </Button>
+);
+
+interface ResendStatusProps {
+  readonly resend: Pick<ReturnType<typeof useResendCode>, "isSuccess" | "isError" | "error">;
+  /** The space above, which is only there with a message. */
+  readonly className: string;
+}
+
+export const ResendStatus = ({ resend, className }: ResendStatusProps) => (
+  <>
+    <output className="text-muted-foreground text-sm">
+      {resend.isSuccess && (
+        <span className={cn("block", className)}>Sent. Check your spam folder too.</span>
+      )}
+    </output>
+    {resend.isError && (
+      <div className={className}>
+        <FormError form={{ formError: resend.error, unplacedErrors: [], hasSummary: false }} />
+      </div>
+    )}
+  </>
+);
+
 /** `children` go beside the button. */
 export const ResendCode = ({ children }: { readonly children: ReactNode }) => {
   const resend = useResendCode();
@@ -31,30 +76,14 @@ export const ResendCode = ({ children }: { readonly children: ReactNode }) => {
   return (
     <div className="flex flex-col">
       <div className="-my-3 flex items-center justify-between gap-4">
-        <Button
-          variant="ghost"
-          disabled={resend.isPending || secondsLeft > 0}
-          focusableWhenDisabled
+        <ResendButton
+          isPending={resend.isPending}
+          secondsLeft={secondsLeft}
           onClick={() => resend.mutate(undefined, { onSuccess: start })}
-          className="text-link data-disabled:text-muted-foreground px-0 hover:bg-transparent hover:underline data-disabled:pointer-events-none"
-        >
-          Send a new code
-          {secondsLeft > 0 && (
-            <span aria-hidden className="-ml-1 tabular-nums">
-              in {secondsLeft} s
-            </span>
-          )}
-        </Button>
+        />
         {children}
       </div>
-      <output className="text-muted-foreground text-sm">
-        {resend.isSuccess && <span className="block pt-6">Sent. Check your spam folder too.</span>}
-      </output>
-      {resend.isError && (
-        <div className="pt-6">
-          <FormError form={{ formError: resend.error, unplacedErrors: [], hasSummary: false }} />
-        </div>
-      )}
+      <ResendStatus resend={resend} className="pt-6" />
     </div>
   );
 };

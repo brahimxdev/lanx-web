@@ -7,6 +7,7 @@ import { Button, buttonVariants } from "@/shared/ui/button";
 import { useVerifyLink } from "../api";
 import { AuthPage } from "./auth-column";
 import { ContinueTo } from "./continue-to";
+import { InvalidLink } from "./invalid-link";
 
 // A link cut short by an email app fails validation.
 const INVALID_LINK_CODES: readonly string[] = ["AUTH_LINK_INVALID", "VALIDATION_FAILED"];
@@ -37,15 +38,11 @@ export const VerifyLink = ({ token, redirectTo, onGetNewCode }: VerifyLinkProps)
 
   if (verify.error instanceof ApiError && INVALID_LINK_CODES.includes(verify.error.code)) {
     return (
-      <AuthPage
-        focusTitle
-        title="This link is no longer valid"
-        description="It may have been used already, or replaced by a newer one."
-      >
+      <InvalidLink>
         <Button size="large" onClick={onGetNewCode}>
           Get a new code
         </Button>
-      </AuthPage>
+      </InvalidLink>
     );
   }
 

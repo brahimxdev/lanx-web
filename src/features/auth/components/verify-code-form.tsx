@@ -12,13 +12,11 @@ import { Button } from "@/shared/ui/button";
 import { CodeInput } from "@/shared/ui/code-input";
 import { Field } from "@/shared/ui/field";
 import { useVerifyCode } from "../api";
-import { codeSchema } from "../domain/code-schema";
+import { WRONG_CODE, codeSchema } from "../domain/code-schema";
 import { AuthPage } from "./auth-column";
 import { ContinueTo } from "./continue-to";
 import { ResendCode } from "./resend-code";
 
-const WRONG_CODE =
-  "This code is wrong or has expired. Check the latest email, or ask for a new code.";
 const schema = z.object({ code: codeSchema });
 
 interface VerifyCodeFormProps {
