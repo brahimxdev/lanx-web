@@ -55,8 +55,8 @@ export const ResetByCodeForm = ({ email }: { readonly email: string | undefined 
       title="Choose a new password"
       description="If an account with a password uses this email, a code is on its way. Google and GitHub accounts have no password here."
     >
-      <form {...apiForm.formProps} className="flex flex-col gap-6">
-        <Field label="Email" error={errors.email?.message}>
+      <form {...apiForm.formProps} className="flex flex-col gap-2">
+        <Field label="Email" reserveError={1} error={errors.email?.message}>
           <Input
             type="email"
             autoComplete="username"
@@ -67,6 +67,7 @@ export const ResetByCodeForm = ({ email }: { readonly email: string | undefined 
         <div className="flex flex-col">
           <Field
             label="Code"
+            reserveError={2}
             error={errors.code?.message}
             action={
               <ResendButton
@@ -98,6 +99,7 @@ export const ResetByCodeForm = ({ email }: { readonly email: string | undefined 
         </div>
         <Field
           label="New password"
+          reserveError={1}
           description="At least 10 characters."
           error={errors.password?.message}
         >
@@ -108,7 +110,7 @@ export const ResetByCodeForm = ({ email }: { readonly email: string | undefined 
           />
         </Field>
         <FormError form={apiForm} />
-        <SubmitButton size="large" isPending={apiForm.isPending}>
+        <SubmitButton size="large" isPending={apiForm.isPending} className="mt-2">
           Set new password
         </SubmitButton>
       </form>

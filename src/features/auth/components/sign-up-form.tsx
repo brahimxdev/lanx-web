@@ -40,14 +40,21 @@ const SignUpForm = ({ redirectTo, onCreated, onSignInFailed }: SignUpFormProps) 
 
   return (
     <AuthPage title="Create an account">
-      <form {...apiForm.formProps} className="flex flex-col gap-6">
-        <Field label="First name" error={formState.errors.firstName?.message}>
-          <Input autoComplete="given-name" className="h-12 px-3.5" {...register("firstName")} />
-        </Field>
-        <Field label="Last name (optional)" error={formState.errors.lastName?.message}>
-          <Input autoComplete="family-name" className="h-12 px-3.5" {...register("lastName")} />
-        </Field>
-        <Field label="Email" error={formState.errors.email?.message}>
+      <ProviderButtons redirectTo={redirectTo} />
+      <form {...apiForm.formProps} className="flex flex-col gap-2">
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="First name" reserveError={1} error={formState.errors.firstName?.message}>
+            <Input autoComplete="given-name" className="h-12 px-3.5" {...register("firstName")} />
+          </Field>
+          <Field
+            label="Last name (optional)"
+            reserveError={1}
+            error={formState.errors.lastName?.message}
+          >
+            <Input autoComplete="family-name" className="h-12 px-3.5" {...register("lastName")} />
+          </Field>
+        </div>
+        <Field label="Email" reserveError={1} error={formState.errors.email?.message}>
           <Input
             type="email"
             autoComplete="username"
@@ -57,6 +64,7 @@ const SignUpForm = ({ redirectTo, onCreated, onSignInFailed }: SignUpFormProps) 
         </Field>
         <Field
           label="Password"
+          reserveError={1}
           description="At least 10 characters."
           error={formState.errors.password?.message}
         >
@@ -67,11 +75,10 @@ const SignUpForm = ({ redirectTo, onCreated, onSignInFailed }: SignUpFormProps) 
           />
         </Field>
         <FormError form={apiForm} />
-        <SubmitButton size="large" isPending={apiForm.isPending}>
+        <SubmitButton size="large" isPending={apiForm.isPending} className="mt-2">
           Create account
         </SubmitButton>
       </form>
-      <ProviderButtons redirectTo={redirectTo} />
       <p className="text-muted-foreground text-center text-sm">
         Already have an account?{" "}
         <Link

@@ -52,9 +52,10 @@ export const ResetByLinkForm = ({ token }: { readonly token: string }) => {
 
   return (
     <AuthPage title="Choose a new password" description="This signs you out on every device.">
-      <form {...apiForm.formProps} className="flex flex-col gap-6">
+      <form {...apiForm.formProps} className="flex flex-col gap-2">
         <Field
           label="New password"
+          reserveError={1}
           description="At least 10 characters."
           error={formState.errors.password?.message}
         >
@@ -65,7 +66,7 @@ export const ResetByLinkForm = ({ token }: { readonly token: string }) => {
           />
         </Field>
         <FormError form={apiForm} />
-        <SubmitButton size="large" isPending={apiForm.isPending}>
+        <SubmitButton size="large" isPending={apiForm.isPending} className="mt-2">
           Set new password
         </SubmitButton>
       </form>

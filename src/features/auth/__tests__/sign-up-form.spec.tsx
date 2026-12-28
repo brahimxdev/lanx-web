@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
@@ -84,6 +84,19 @@ describe("signing up", () => {
     expect(screen.getByLabelText("First name")).toHaveAttribute("autocomplete", "given-name");
     expect(screen.getByLabelText("Email")).toHaveAttribute("autocomplete", "username");
     expect(screen.getByLabelText("Password")).toHaveAttribute("autocomplete", "new-password");
+  });
+
+  it("puts the provider links first, named only by their text", async () => {
+    await open();
+    for (const name of ["Continue with Google", "Continue with GitHub"]) {
+      await userEvent.tab();
+      const link = screen.getByRole("link", { name });
+      expect(link).toHaveFocus();
+      expect(within(link).queryByRole("img")).not.toBeInTheDocument();
+    }
+    await userEvent.tab();
+
+    expect(screen.getByLabelText("First name")).toHaveFocus();
   });
 
   it("links to sign-in and keeps redirectTo", async () => {

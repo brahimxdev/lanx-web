@@ -1,0 +1,100 @@
+/* On the root, so the page behind an overscroll is dark too. */
+:root:has([data-theme="auth"]) {
+  color-scheme: dark;
+
+  --color-primary: #ffffff;
+  --color-primary-foreground: #101616;
+  --color-link: #6fd3d0;
+  --color-background: #060b0b;
+  --color-foreground: #ffffff;
+  --color-card: #101616;
+  --color-card-foreground: #ffffff;
+  --color-muted: #1e2424;
+  --color-muted-foreground: #b3b4b4;
+  --color-border: #2a3030;
+  --color-input: #707373;
+  --color-destructive: #ff9a9e;
+  --color-destructive-foreground: #101616;
+  --color-ring: #6fd3d0;
+
+  --color-status-danger: #3a1d1f;
+  --color-status-danger-foreground: #ffb3b6;
+
+  --radius-control: 12px;
+  --radius-button: 20px;
+}
+
+[data-theme="auth"] input {
+  background-color: var(--color-muted);
+}
+
+.auth-card {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--color-card), #0a0f0f) padding-box,
+    linear-gradient(120deg, #ffffff8c, #ffffff1f 30%, #ffffff1f 70%, #ffffff8c) border-box;
+  box-shadow: 0 24px 80px #00000066;
+}
+
+.auth-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #0e6b73, transparent);
+    animation: auth-glow-start 16s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  &::before {
+    top: -30%;
+    left: -12%;
+    width: 62%;
+    height: 95%;
+    opacity: 0.95;
+  }
+
+  &::after {
+    right: -14%;
+    bottom: -34%;
+    width: 58%;
+    height: 100%;
+    opacity: 0.8;
+    animation-name: auth-glow-end;
+    animation-duration: 21s;
+  }
+}
+
+.auth-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.4;
+  background: url("../../assets/grain.png");
+}
+
+@keyframes auth-glow-start {
+  to {
+    transform: translate(14%, 16%) scale(1.12);
+  }
+}
+
+@keyframes auth-glow-end {
+  to {
+    transform: translate(-12%, -14%) scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-background::before,
+  .auth-background::after {
+    animation: none;
+  }
+}

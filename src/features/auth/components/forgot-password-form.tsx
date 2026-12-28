@@ -27,8 +27,8 @@ export const ForgotPasswordForm = () => {
       title="Forgot your password?"
       description="We’ll email you a code to choose a new one."
     >
-      <form {...apiForm.formProps} className="flex flex-col gap-6">
-        <Field label="Email" error={formState.errors.email?.message}>
+      <form {...apiForm.formProps} className="flex flex-col gap-2">
+        <Field label="Email" reserveError={1} error={formState.errors.email?.message}>
           <Input
             type="email"
             autoComplete="username"
@@ -37,13 +37,13 @@ export const ForgotPasswordForm = () => {
           />
         </Field>
         <FormError form={apiForm} />
-        <SubmitButton size="large" isPending={apiForm.isPending}>
+        <SubmitButton size="large" isPending={apiForm.isPending} className="mt-2">
           Send reset code
         </SubmitButton>
       </form>
       <Link
         to="/sign-in"
-        className="text-link -my-3 self-start py-3 text-sm font-semibold hover:underline"
+        className="text-link -my-3 self-center py-3 text-sm font-semibold hover:underline"
       >
         Back to sign in
       </Link>
