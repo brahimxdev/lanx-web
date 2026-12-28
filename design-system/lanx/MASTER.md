@@ -84,3 +84,24 @@ Amounts align right with `tabular-nums`: without it, this font's digits have dif
 - App: left sidebar from 1024 px, a menu below that.
 - Public pages: one column, phone first, 720 px at most.
 - Check at 375, 768, 1024 and 1440 px, with no horizontal page scroll.
+
+## Auth theme
+
+Sign in, sign up, verify, reset and the callback only. The same tokens with other values, in `auth-theme.css`; components don't change.
+
+| Token | Hex |
+|---|---|
+| `primary` / `primary-foreground` | `#FFFFFF` / `#101616` |
+| `link`, `ring` | `#6FD3D0` |
+| `background` / `foreground` | `#060B0B` / `#FFFFFF` |
+| `card` / `card-foreground` | `#101616` / `#FFFFFF` |
+| `muted` / `muted-foreground` | `#1E2424` / `#B3B4B4` |
+| `border` / `input` | `#2A3030` / `#707373` |
+| `destructive` / `destructive-foreground` | `#FF9A9E` / `#101616` |
+| `status-danger` / text | `#3A1D1F` / `#FFB3B6` |
+
+- One centred card, at most 480 px wide, with the `mark` logo above the title. From 480 px: 40 px padding, 32 px radius, title 28 / 36. Below: 24 px padding, 24 px radius, title 24 / 32.
+- Radius: 12 px for fields, 20 px for buttons. Fields are filled with `muted`.
+- Behind the card, two soft circles in the app's `primary` move over 16 and 21 seconds, with a fine grain on top. Only `transform` moves.
+- Each field keeps a line free for its error, two for a code. That text is 13 / 20, so it fits on a phone.
+- Google and GitHub icons are the brands' own files. Never recolour or redraw them.

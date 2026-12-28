@@ -48,8 +48,8 @@ const CodeForm = ({ user, redirectTo }: VerifyCodeFormProps) => {
       title="Verify your email"
       description={`Enter the 6-digit code we sent to ${user.email}. It works for 15 minutes.`}
     >
-      <form {...apiForm.formProps} className="flex flex-col gap-6">
-        <Field label="Code" error={form.formState.errors.code?.message}>
+      <form {...apiForm.formProps} className="flex flex-col gap-2">
+        <Field label="Code" reserveError={2} error={form.formState.errors.code?.message}>
           <Controller
             control={form.control}
             name="code"
@@ -70,7 +70,7 @@ const CodeForm = ({ user, redirectTo }: VerifyCodeFormProps) => {
           />
         </Field>
         <FormError form={apiForm} />
-        <SubmitButton size="large" isPending={apiForm.isPending}>
+        <SubmitButton size="large" isPending={apiForm.isPending} className="mt-2">
           Verify email
         </SubmitButton>
       </form>

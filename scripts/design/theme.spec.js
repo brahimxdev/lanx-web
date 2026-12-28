@@ -3,11 +3,13 @@ import { describe, expect, it } from "vitest";
 
 const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
 
-const colors = Object.fromEntries(
-  [...read("src/shared/ui/theme.css").matchAll(/--color-([a-z-]+): (#[0-9a-f]{6});/g)].map(
-    ([, name, hex]) => [name, hex],
-  ),
-);
+const colorsIn = (file) =>
+  Object.fromEntries(
+    [...read(file).matchAll(/--color-([a-z-]+): (#[0-9a-f]{6});/g)].map(([, name, hex]) => [
+      name,
+      hex,
+    ]),
+  );
 
 const luminance = (hex) => {
   const [r, g, b] = [1, 3, 5]
@@ -21,33 +23,61 @@ const contrast = (a, b) => {
   return (light + 0.05) / (dark + 0.05);
 };
 
-const surfacePairs = Object.keys(colors)
-  .filter((name) => name.endsWith("-foreground"))
-  .map((name) => [name, name.replace(/-foreground$/, "")]);
+const surfacePairs = (colors) =>
+  Object.keys(colors)
+    .filter((name) => name.endsWith("-foreground"))
+    .map((name) => [name, name.replace(/-foreground$/, "")]);
 
-const textPairs = [
-  ...surfacePairs,
+const TEXT_PAIRS = [
   ["foreground", "background"],
   ["muted-foreground", "background"],
   ["muted-foreground", "card"],
-  ["foreground", "sidebar"],
-  ["muted-foreground", "sidebar"],
-  ["muted-foreground", "border"],
   ["link", "background"],
   ["link", "card"],
   ["destructive", "card"],
 ];
 
-describe("theme", () => {
-  it.each(textPairs)("%s on %s is readable", (text, surface) => {
-    expect(contrast(colors[text], colors[surface])).toBeGreaterThanOrEqual(4.5);
-  });
+const EDGE_PAIRS = [
+  ["input", "card"],
+  ["input", "background"],
+  ["ring", "background"],
+];
 
-  it.each([
-    ["input", "card"],
-    ["input", "background"],
-    ["ring", "background"],
-  ])("%s stands out on %s", (edge, surface) => {
+const [appRules, authRules] = read("design-system/lanx/MASTER.md")
+  .replace(/^The generator.*$/m, "")
+  .split(/^(?=## Auth theme$)/m);
+
+describe.each([
+  {
+    theme: "app",
+    colors: colorsIn("src/shared/ui/theme.css"),
+    rules: appRules,
+    textPairs: [
+      ["foreground", "sidebar"],
+      ["muted-foreground", "sidebar"],
+      ["muted-foreground", "border"],
+    ],
+    edgePairs: [],
+  },
+  {
+    theme: "auth",
+    colors: colorsIn("src/shared/ui/auth-theme.css"),
+    rules: authRules,
+    textPairs: [["foreground", "muted"]],
+    edgePairs: [
+      ["input", "muted"],
+      ["ring", "card"],
+    ],
+  },
+])("$theme theme", ({ colors, rules, textPairs, edgePairs }) => {
+  it.each([...surfacePairs(colors), ...TEXT_PAIRS, ...textPairs])(
+    "%s on %s is readable",
+    (text, surface) => {
+      expect(contrast(colors[text], colors[surface])).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+
+  it.each([...EDGE_PAIRS, ...edgePairs])("%s stands out on %s", (edge, surface) => {
     expect(contrast(colors[edge], colors[surface])).toBeGreaterThanOrEqual(3);
   });
 
@@ -56,7 +86,6 @@ describe("theme", () => {
       [...new Set(text.toLowerCase().match(/#[0-9a-f]{6}/g))].toSorted((a, b) =>
         a.localeCompare(b),
       );
-    const documented = read("design-system/lanx/MASTER.md").replace(/^The generator.*$/m, "");
-    expect(hexes(documented)).toEqual(hexes(Object.values(colors).join(" ")));
+    expect(hexes(rules)).toEqual(hexes(Object.values(colors).join(" ")));
   });
 });

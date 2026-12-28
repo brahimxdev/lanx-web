@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource-variable/plus-jakarta-sans/wght.css";
+@import "./auth-theme.css";
 
 @theme {
   --color-*: initial;

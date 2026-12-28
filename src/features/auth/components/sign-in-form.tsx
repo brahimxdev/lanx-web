@@ -31,13 +31,15 @@ export const SignInForm = ({ redirectTo, isPasswordChanged = false }: SignInForm
   return (
     <AuthPage
       title="Sign in"
+      description="Pick up where you left off."
       {...(isPasswordChanged && {
         focusTitle: true,
         description: "Your password is changed. Sign in with the new one.",
       })}
     >
-      <form {...apiForm.formProps} className="flex flex-col gap-6">
-        <Field label="Email" error={formState.errors.email?.message}>
+      <ProviderButtons redirectTo={redirectTo} />
+      <form {...apiForm.formProps} className="flex flex-col gap-2">
+        <Field label="Email" reserveError={1} error={formState.errors.email?.message}>
           <Input
             type="email"
             autoComplete="username"
@@ -47,6 +49,7 @@ export const SignInForm = ({ redirectTo, isPasswordChanged = false }: SignInForm
         </Field>
         <Field
           label="Password"
+          reserveError={1}
           error={formState.errors.password?.message}
           action={
             <Link
@@ -64,11 +67,10 @@ export const SignInForm = ({ redirectTo, isPasswordChanged = false }: SignInForm
           />
         </Field>
         <FormError form={apiForm} words={WORDS} />
-        <SubmitButton size="large" isPending={apiForm.isPending}>
+        <SubmitButton size="large" isPending={apiForm.isPending} className="mt-2">
           Sign in
         </SubmitButton>
       </form>
-      <ProviderButtons redirectTo={redirectTo} />
       <p className="text-muted-foreground text-center text-sm">
         New to Lanx?{" "}
         <Link

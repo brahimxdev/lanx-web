@@ -2,9 +2,15 @@ import type { ReactNode } from "react";
 import { Logo } from "@/shared/ui/logo";
 
 export const AuthColumn = ({ children }: { readonly children: ReactNode }) => (
-  <main className="flex min-h-dvh flex-col items-center px-4 py-8 sm:justify-center">
-    <div className="flex w-full max-w-100 flex-col gap-6">
-      <Logo className="h-9 self-start" />
+  <main
+    data-theme="auth"
+    className="isolate flex min-h-dvh flex-col items-center p-4 min-[480px]:justify-center min-[480px]:py-6"
+  >
+    <div aria-hidden className="auth-background">
+      <div className="auth-grain" />
+    </div>
+    <div className="auth-card flex w-full max-w-120 flex-col gap-4 rounded-[24px] p-6 min-[480px]:rounded-[32px] min-[480px]:p-10">
+      <Logo variant="mark" className="h-13 self-center" />
       {children}
     </div>
   </main>
@@ -21,12 +27,12 @@ interface AuthPageProps {
 const focusOnMount = (element: HTMLElement | null) => element?.focus();
 
 export const AuthPage = ({ title, description, focusTitle = false, children }: AuthPageProps) => (
-  <div className="flex flex-col gap-8">
-    <div className="flex flex-col gap-2">
+  <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-1.5 text-center">
       <h1
         ref={focusTitle ? focusOnMount : undefined}
         tabIndex={-1}
-        className="text-2xl font-semibold tracking-[-0.02em] outline-none"
+        className="text-2xl font-semibold tracking-[-0.02em] outline-none min-[480px]:text-[28px]/9"
       >
         {title}
       </h1>

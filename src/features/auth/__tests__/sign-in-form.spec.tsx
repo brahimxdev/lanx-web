@@ -1,5 +1,5 @@
 import { onlineManager } from "@tanstack/react-query";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -180,11 +180,25 @@ describe("provider buttons", () => {
     );
   });
 
+  it("come before the form, named only by their text", async () => {
+    await openSignedOut();
+    for (const name of ["Continue with Google", "Continue with GitHub"]) {
+      await userEvent.tab();
+      const link = screen.getByRole("link", { name });
+      expect(link).toHaveFocus();
+      expect(within(link).queryByRole("img")).not.toBeInTheDocument();
+    }
+    await userEvent.tab();
+
+    expect(screen.getByLabelText("Email")).toHaveFocus();
+  });
+
   it("are hidden, with the line above them, when none is configured", async () => {
     vi.stubEnv("VITE_OIDC_PROVIDERS", "");
     await openSignedOut();
 
     expect(screen.queryByRole("link", { name: /^Continue with/ })).not.toBeInTheDocument();
     expect(screen.queryByText("or")).not.toBeInTheDocument();
+    expect(screen.queryByText("or use email")).not.toBeInTheDocument();
   });
 });
