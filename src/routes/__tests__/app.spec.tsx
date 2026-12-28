@@ -253,3 +253,23 @@ describe("pages for anyone", () => {
     vi.doUnmock("@/shared/ui/empty-state");
   });
 });
+
+describe("settings", () => {
+  it("opens on the profile", async () => {
+    answerRefresh(() => signedIn());
+    const { router } = await open("/settings");
+
+    expect(await screen.findByLabelText("First name")).toHaveValue("Ada");
+    expect(router.state.location.pathname).toBe("/settings/profile");
+    expect(screen.getByRole("link", { name: "Profile" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("signed out: sign-in, then back to the profile", async () => {
+    answerRefresh(signedOut);
+    const { session } = await open("/settings/profile");
+    await screen.findByRole("heading", { name: "Sign in" });
+    act(() => session.start(tokensFor("user-1", "token")));
+
+    expect(await screen.findByLabelText("First name")).toHaveValue("Ada");
+  });
+});

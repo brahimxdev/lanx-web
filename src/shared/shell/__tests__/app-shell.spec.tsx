@@ -24,7 +24,7 @@ const { user } = tokensFor("user-1", "token-1");
 const setup = async () => {
   const rootRoute = createRootRoute({
     component: () => (
-      <AppShell user={user} nav={NAV}>
+      <AppShell user={user} nav={NAV} settingsTo="/sign-in">
         <Outlet />
       </AppShell>
     ),
@@ -84,7 +84,7 @@ describe("AppShell", () => {
     trigger.focus();
     await userEvent.keyboard("{Enter}");
     const dialog = await screen.findByRole("dialog", { name: "Lanx" });
-    expect(dialog).toContainElement(document.activeElement as HTMLElement);
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
     await userEvent.keyboard("{Escape}");
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -104,11 +104,24 @@ describe("AppShell", () => {
     },
   );
 
+  it("closes the mobile menu on going to Settings and focuses its heading", async () => {
+    await setup();
+    await userEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.click(within(dialog).getByRole("button", { name: /^Account:/ }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Settings" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Other" })).toHaveFocus());
+  });
+
   it("signs out from the account menu by keyboard", async () => {
     const signOut = vi.spyOn(session, "signOut").mockResolvedValue();
     await setup();
     accountButton().focus();
     await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.getByRole("menuitem", { name: "Settings" })).toHaveFocus());
+    await userEvent.keyboard("{ArrowDown}");
     const item = await screen.findByRole("menuitem", { name: "Sign out" });
     await waitFor(() => expect(item).toHaveFocus());
     await userEvent.keyboard("{Enter}");

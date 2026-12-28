@@ -1,7 +1,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Outlet, createFileRoute } from "@tanstack/react-router";
 import { House } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { AppBanner } from "@/features/users";
 import { queryClient, session, useSession } from "@/shared/api/session";
 import { AppShell, type NavItem, ShellFrame } from "@/shared/shell";
@@ -14,6 +14,7 @@ const NAV: readonly NavItem[] = [{ to: "/", label: "Home", icon: House }];
 
 const SignedInLayout = () => {
   const state = useSession();
+  const [bannerDismissedBy, setBannerDismissedBy] = useState<string | null>(null);
   useEffect(() => {
     void session.load();
   }, []);
@@ -45,7 +46,14 @@ const SignedInLayout = () => {
             key={state.user.id}
             user={state.user}
             nav={NAV}
-            banner={<AppBanner user={state.user} />}
+            settingsTo="/settings"
+            banner={
+              <AppBanner
+                user={state.user}
+                isDismissed={bannerDismissedBy === state.user.id}
+                onDismiss={() => setBannerDismissedBy(state.user.id)}
+              />
+            }
           >
             <Outlet />
           </AppShell>
