@@ -26,6 +26,11 @@ export const tokensFor = (userId: string, accessToken: string): TokenResponse =>
   },
 });
 
+export const unverifiedTokensFor = (userId: string, accessToken: string): TokenResponse => {
+  const tokens = tokensFor(userId, accessToken);
+  return { ...tokens, user: { ...tokens.user, emailVerified: false } };
+};
+
 export const problem = (status: number, errorCode: string) =>
   HttpResponse.json({ errorCode, detail: errorCode }, { status });
 

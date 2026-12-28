@@ -13,6 +13,8 @@ import { Route as AppRouteImport } from "./routes/_app";
 import { Route as AuthRouteImport } from "./routes/_auth";
 import { Route as AppIndexRouteImport } from "./routes/_app/index";
 import { Route as AuthSignInRouteImport } from "./routes/_auth/sign-in";
+import { Route as AuthSignUpRouteImport } from "./routes/_auth/sign-up";
+import { Route as AuthVerifyEmailRouteImport } from "./routes/_auth/verify-email";
 import { Route as AuthAuthCallbackRouteImport } from "./routes/_auth/auth/callback";
 
 const AppRoute = AppRouteImport.update({
@@ -33,6 +35,16 @@ const AuthSignInRoute = AuthSignInRouteImport.update({
   path: "/sign-in",
   getParentRoute: () => AuthRoute,
 } as any);
+const AuthSignUpRoute = AuthSignUpRouteImport.update({
+  id: "/sign-up",
+  path: "/sign-up",
+  getParentRoute: () => AuthRoute,
+} as any);
+const AuthVerifyEmailRoute = AuthVerifyEmailRouteImport.update({
+  id: "/verify-email",
+  path: "/verify-email",
+  getParentRoute: () => AuthRoute,
+} as any);
 const AuthAuthCallbackRoute = AuthAuthCallbackRouteImport.update({
   id: "/auth/callback",
   path: "/auth/callback",
@@ -42,11 +54,15 @@ const AuthAuthCallbackRoute = AuthAuthCallbackRouteImport.update({
 export interface FileRoutesByFullPath {
   "/": typeof AppIndexRoute;
   "/sign-in": typeof AuthSignInRoute;
+  "/sign-up": typeof AuthSignUpRoute;
+  "/verify-email": typeof AuthVerifyEmailRoute;
   "/auth/callback": typeof AuthAuthCallbackRoute;
 }
 export interface FileRoutesByTo {
   "/": typeof AppIndexRoute;
   "/sign-in": typeof AuthSignInRoute;
+  "/sign-up": typeof AuthSignUpRoute;
+  "/verify-email": typeof AuthVerifyEmailRoute;
   "/auth/callback": typeof AuthAuthCallbackRoute;
 }
 export interface FileRoutesById {
@@ -54,19 +70,23 @@ export interface FileRoutesById {
   "/_app": typeof AppRouteWithChildren;
   "/_auth": typeof AuthRouteWithChildren;
   "/_auth/sign-in": typeof AuthSignInRoute;
+  "/_auth/sign-up": typeof AuthSignUpRoute;
+  "/_auth/verify-email": typeof AuthVerifyEmailRoute;
   "/_app/": typeof AppIndexRoute;
   "/_auth/auth/callback": typeof AuthAuthCallbackRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: "/" | "/sign-in" | "/auth/callback";
+  fullPaths: "/" | "/sign-in" | "/sign-up" | "/verify-email" | "/auth/callback";
   fileRoutesByTo: FileRoutesByTo;
-  to: "/" | "/sign-in" | "/auth/callback";
+  to: "/" | "/sign-in" | "/sign-up" | "/verify-email" | "/auth/callback";
   id:
     | "__root__"
     | "/_app"
     | "/_auth"
     | "/_auth/sign-in"
+    | "/_auth/sign-up"
+    | "/_auth/verify-email"
     | "/_app/"
     | "/_auth/auth/callback";
   fileRoutesById: FileRoutesById;
@@ -106,6 +126,20 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthSignInRouteImport;
       parentRoute: typeof AuthRoute;
     };
+    "/_auth/sign-up": {
+      id: "/_auth/sign-up";
+      path: "/sign-up";
+      fullPath: "/sign-up";
+      preLoaderRoute: typeof AuthSignUpRouteImport;
+      parentRoute: typeof AuthRoute;
+    };
+    "/_auth/verify-email": {
+      id: "/_auth/verify-email";
+      path: "/verify-email";
+      fullPath: "/verify-email";
+      preLoaderRoute: typeof AuthVerifyEmailRouteImport;
+      parentRoute: typeof AuthRoute;
+    };
     "/_auth/auth/callback": {
       id: "/_auth/auth/callback";
       path: "/auth/callback";
@@ -128,11 +162,15 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren);
 
 interface AuthRouteChildren {
   AuthSignInRoute: typeof AuthSignInRoute;
+  AuthSignUpRoute: typeof AuthSignUpRoute;
+  AuthVerifyEmailRoute: typeof AuthVerifyEmailRoute;
   AuthAuthCallbackRoute: typeof AuthAuthCallbackRoute;
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
   AuthSignInRoute: AuthSignInRoute,
+  AuthSignUpRoute: AuthSignUpRoute,
+  AuthVerifyEmailRoute: AuthVerifyEmailRoute,
   AuthAuthCallbackRoute: AuthAuthCallbackRoute,
 };
 

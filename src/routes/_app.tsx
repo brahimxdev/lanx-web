@@ -1,20 +1,16 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { Navigate, Outlet, createFileRoute, useRouter } from "@tanstack/react-router";
+import { Outlet, createFileRoute } from "@tanstack/react-router";
 import { House } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { AppBanner } from "@/features/users";
 import { queryClient, session, useSession } from "@/shared/api/session";
 import { AppShell, type NavItem, ShellFrame } from "@/shared/shell";
+import { SignInRedirect } from "@/shared/shell/sign-in-redirect";
 import { Button } from "@/shared/ui/button";
 import { MessagePage } from "@/shared/ui/message-page";
 import { Spinner } from "@/shared/ui/spinner";
 
 const NAV: readonly NavItem[] = [{ to: "/", label: "Home", icon: House }];
-
-const SignInRedirect = () => {
-  const router = useRouter();
-  const [redirectTo] = useState(() => router.state.location.href);
-  return <Navigate to="/sign-in" search={{ redirectTo }} replace />;
-};
 
 const SignedInLayout = () => {
   const state = useSession();
@@ -45,7 +41,12 @@ const SignedInLayout = () => {
     case "signed-in":
       return (
         <QueryClientProvider client={queryClient}>
-          <AppShell key={state.user.id} user={state.user} nav={NAV}>
+          <AppShell
+            key={state.user.id}
+            user={state.user}
+            nav={NAV}
+            banner={<AppBanner user={state.user} />}
+          >
             <Outlet />
           </AppShell>
         </QueryClientProvider>

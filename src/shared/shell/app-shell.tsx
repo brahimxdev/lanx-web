@@ -1,6 +1,7 @@
 import { useRouterState } from "@tanstack/react-router";
 import { type ReactNode, type RefObject, useEffect, useRef } from "react";
 import type { User } from "@/shared/api/session";
+import { PageBanner } from "@/shared/ui/page-header";
 import { Toaster } from "@/shared/ui/toast";
 import { Wordmark } from "@/shared/ui/wordmark";
 import { AccountMenu } from "./account-menu";
@@ -48,10 +49,12 @@ const useHeadingFocus = (mainRef: RefObject<HTMLElement | null>) => {
 interface AppShellProps {
   readonly user: User;
   readonly nav: readonly NavItem[];
+  /** Shown below the title of every page. */
+  readonly banner?: ReactNode;
   readonly children: ReactNode;
 }
 
-export const AppShell = ({ user, nav, children }: AppShellProps) => {
+export const AppShell = ({ user, nav, banner, children }: AppShellProps) => {
   const mainRef = useRef<HTMLElement>(null);
   useHeadingFocus(mainRef);
 
@@ -74,7 +77,7 @@ export const AppShell = ({ user, nav, children }: AppShellProps) => {
         }
         topBarAction={<MobileMenu nav={nav} user={user} />}
       >
-        {children}
+        <PageBanner value={banner}>{children}</PageBanner>
       </ShellFrame>
       <Toaster />
     </>

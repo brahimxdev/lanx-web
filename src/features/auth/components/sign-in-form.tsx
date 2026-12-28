@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { FormError } from "@/shared/form/form-error";
 import { SubmitButton } from "@/shared/form/submit-button";
 import { useApiForm } from "@/shared/form/use-api-form";
@@ -46,6 +47,16 @@ export const SignInForm = ({ redirectTo }: { readonly redirectTo: string | undef
         </SubmitButton>
       </form>
       <ProviderButtons redirectTo={redirectTo} />
+      <p className="text-muted-foreground text-center text-sm">
+        New to Lanx?{" "}
+        <Link
+          to="/sign-up"
+          search={redirectTo === undefined ? {} : { redirectTo }}
+          className="text-link -my-3 inline-block py-3 font-semibold hover:underline"
+        >
+          Create an account
+        </Link>
+      </p>
     </AuthPage>
   );
 };
