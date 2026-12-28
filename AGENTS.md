@@ -17,4 +17,4 @@ Lanx web app: React, Vite and TypeScript, using the API in `lanx-server`.
 
 ## Code comments
 
-None by default. Add a comment only for a non-obvious *why*, in one short line. Before finishing, check `git diff -U0 | grep -E '^\+\s*(//|/\*|\*)'` and delete any that restates the code.
+None by default. Add a comment only for a non-obvious *why*, in one short line. Before finishing, check `git add -N . && git diff -U0 | grep -E '^\+\s*(//|/\*|\*)'` and delete any that restates the code.
