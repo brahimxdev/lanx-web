@@ -923,9 +923,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["InvoicesController_listInvoices"];
         put?: never;
         post: operations["InvoicesController_createInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoices/{id}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["InvoicesController_listInvoiceActivity"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4789,6 +4805,62 @@ export interface operations {
             };
         };
     };
+    InvoicesController_listInvoices: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+                status?: "draft" | "open" | "paid" | "void";
+                clientId?: string;
+                projectId?: string;
+                overdue?: "true";
+                q?: string;
+                sort?: "-createdAt" | "createdAt";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** Format: uuid */
+                            id: string;
+                            number: string;
+                            /** @enum {string} */
+                            status: "draft" | "open" | "paid" | "void";
+                            overdue: boolean;
+                            /** Format: uuid */
+                            clientId: string;
+                            clientName: string;
+                            /** Format: uuid */
+                            projectId: string | null;
+                            currency: string;
+                            total: number;
+                            amountDue: number;
+                            /** Format: date */
+                            dueOn: string | null;
+                            /** Format: date-time */
+                            sentAt: string | null;
+                            /** Format: date-time */
+                            paidAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
     InvoicesController_createInvoice: {
         parameters: {
             query?: never;
@@ -4799,6 +4871,11 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @enum {string} */
+                    source: "milestone";
+                    /** Format: uuid */
+                    milestoneId: string;
+                } | {
                     /** @enum {string} */
                     source: "custom";
                     /** Format: uuid */
@@ -4879,6 +4956,44 @@ export interface operations {
                         createdAt: string;
                         /** Format: date-time */
                         updatedAt: string;
+                    };
+                };
+            };
+        };
+    };
+    InvoicesController_listInvoiceActivity: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** Format: uuid */
+                            id: string;
+                            action: string;
+                            /** @enum {string} */
+                            actor: "owner" | "client" | "system";
+                            /** Format: date-time */
+                            occurredAt: string;
+                            data: {
+                                [key: string]: string | number | boolean | (null);
+                            };
+                        }[];
+                        nextCursor: string | null;
                     };
                 };
             };
