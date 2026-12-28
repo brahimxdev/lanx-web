@@ -16,16 +16,17 @@ export const RequestId = ({ error }: { readonly error: unknown }) =>
 
 interface ErrorMessageProps {
   readonly error: unknown;
+  readonly message?: ReactNode;
   readonly action?: ReactNode;
 }
 
-export const ErrorMessage = ({ error, action }: ErrorMessageProps) => (
+export const ErrorMessage = ({ error, message, action }: ErrorMessageProps) => (
   <div
     role="alert"
     className="bg-status-danger rounded-panel flex flex-col items-start gap-4 px-4 py-4"
   >
     <div className="flex flex-col gap-1">
-      <p className="text-status-danger-foreground font-semibold">{messageOf(error)}</p>
+      <p className="text-status-danger-foreground font-semibold">{message ?? messageOf(error)}</p>
       <RequestId error={error} />
     </div>
     {action}
