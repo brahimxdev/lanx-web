@@ -9,6 +9,7 @@ import {
   tokensFor,
   unverifiedTokensFor,
 } from "@/shared/api/session/__tests__/support";
+import { answerBusiness } from "../../../../test/business";
 import { API_URL, server } from "../../../../test/server";
 
 const VERIFY = `${API_URL}/api/v1/auth/email/verify`;
@@ -68,6 +69,7 @@ it("signed out: verifies, says so and offers sign-in", async () => {
 });
 
 it("signed in: verifies and goes on to the app, without the banner", async () => {
+  answerBusiness();
   answer(verified);
   answerRefresh(() => HttpResponse.json(tokensFor("user-1", "token")));
   await open();
