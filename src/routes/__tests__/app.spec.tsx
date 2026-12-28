@@ -1,5 +1,5 @@
 import { RouterProvider, createMemoryHistory } from "@tanstack/react-router";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,9 +10,12 @@ import {
   tokensFor,
   unverifiedTokensFor,
 } from "@/shared/api/session/__tests__/support";
+import { BUSINESS, answerBusiness, answerReference } from "../../../test/business";
 import { API_URL, server } from "../../../test/server";
 
 beforeEach(() => {
+  answerBusiness();
+  answerReference();
   Object.defineProperty(navigator, "locks", {
     configurable: true,
     value: { request: (_name: string, task: () => Promise<unknown>) => task() },
@@ -201,14 +204,21 @@ describe("signing up", () => {
     const router = await signUp();
     await userEvent.click(screen.getByRole("textbox", { name: /Code/ }));
     await userEvent.keyboard("407912");
+    await screen.findByRole("heading", { name: "Add your business details" });
+    expect(router.state.location.search).toEqual({ setup: true, redirectTo: "/?tab=a" });
+    expect(screen.queryByRole("navigation", { name: "Settings" })).not.toBeInTheDocument();
+    await userEvent.type(await screen.findByLabelText("Business name"), "Okafor Studio");
+    await userEvent.click(screen.getByRole("button", { name: "Save and continue" }));
 
     expect(await homeHeading()).toBeInTheDocument();
     expect(router.state.location.href).toBe("/?tab=a");
     expect(screen.queryByRole("link", { name: "Verify email" })).not.toBeInTheDocument();
   });
 
-  it("shows the banner below the title after skipping the code", async () => {
+  it("shows the banner below the title after skipping both steps", async () => {
     await signUp();
+    await userEvent.click(screen.getByRole("button", { name: "Skip for now" }));
+    await screen.findByLabelText("Business name");
     await userEvent.click(screen.getByRole("button", { name: "Skip for now" }));
 
     const heading = await homeHeading();
@@ -262,6 +272,45 @@ describe("settings", () => {
     expect(await screen.findByLabelText("First name")).toHaveValue("Ada");
     expect(router.state.location.pathname).toBe("/settings/profile");
     expect(screen.getByRole("link", { name: "Profile" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("shows the business name in the account menu after a save", async () => {
+    answerRefresh(() => signedIn());
+    await open("/settings/business");
+    const account = await screen.findByRole("button", { name: /^Account:/ });
+    expect(account).toHaveTextContent("user-1@example.com");
+    await userEvent.type(await screen.findByLabelText("Business name"), "Okafor Studio{Enter}");
+
+    await waitFor(() => expect(account).toHaveTextContent("Okafor Studio"));
+    expect(screen.getByRole("link", { name: "Business" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("works with the email in the menu when the business details can't be read", async () => {
+    let reads = 0;
+    server.use(
+      http.get(BUSINESS, () => {
+        reads += 1;
+        return problem(500, "INTERNAL");
+      }),
+    );
+    answerRefresh(() => signedIn());
+    await open("/");
+
+    expect(await homeHeading()).toBeInTheDocument();
+    await waitFor(() => expect(reads).toBe(1));
+    expect(screen.getByText("user-1@example.com")).toBeInTheDocument();
+  });
+
+  it("opens the setup step again after a reload, also through sign-in", async () => {
+    answerRefresh(signedOut);
+    const { router, session } = await open(
+      "/settings/business?setup=true&redirectTo=%2F%3Ftab%3Da",
+    );
+    await screen.findByRole("heading", { name: "Sign in" });
+    act(() => session.start(tokensFor("user-1", "token")));
+    await screen.findByRole("heading", { name: "Add your business details" });
+
+    expect(router.state.location.search).toEqual({ setup: true, redirectTo: "/?tab=a" });
   });
 
   it("signed out: sign-in, then back to the profile", async () => {

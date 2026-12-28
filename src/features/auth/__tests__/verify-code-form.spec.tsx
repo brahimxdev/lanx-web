@@ -20,13 +20,13 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const render = (redirectTo?: string) =>
+const render = (redirectTo?: string, isSetup = false) =>
   renderFresh(({ VerifyEmailPage }) => () => (
-    <VerifyEmailPage token={undefined} redirectTo={redirectTo} />
+    <VerifyEmailPage token={undefined} isSetup={isSetup} redirectTo={redirectTo} />
   ));
-const open = async (redirectTo?: string) => {
+const open = async (redirectTo?: string, isSetup = false) => {
   answerRefresh(() => HttpResponse.json(unverifiedTokensFor("user-1", "token")));
-  const page = await render(redirectTo);
+  const page = await render(redirectTo, isSetup);
   await screen.findByRole("heading", { name: "Verify your email" });
   return page;
 };
@@ -164,6 +164,25 @@ describe("a new code", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Try again in 5 minutes.");
     expect(resendButton()).toHaveTextContent(/^Send a new code$/);
+  });
+});
+
+describe("in setup", () => {
+  const NEXT = "/settings/business?setup=true&redirectTo=%2Fclients";
+
+  it("the code leads to the business details", async () => {
+    answerCode(verified);
+    const { href } = await open("/clients", true);
+    await type("407912");
+
+    await waitFor(() => expect(href()).toBe(NEXT));
+  });
+
+  it("so does skipping it", async () => {
+    const { href } = await open("/clients", true);
+    await userEvent.click(screen.getByRole("button", { name: "Skip for now" }));
+
+    await waitFor(() => expect(href()).toBe(NEXT));
   });
 });
 

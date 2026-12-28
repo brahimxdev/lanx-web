@@ -1,4 +1,4 @@
-import { useRouter } from "@tanstack/react-router";
+import { Navigate, useRouter } from "@tanstack/react-router";
 import { Controller } from "react-hook-form";
 import { z } from "zod/mini";
 import { useCurrentUser } from "@/features/users";
@@ -13,6 +13,7 @@ import { CodeInput } from "@/shared/ui/code-input";
 import { Field } from "@/shared/ui/field";
 import { useVerifyCode } from "../api";
 import { WRONG_CODE, codeSchema } from "../domain/code-schema";
+import { setupSearch } from "../domain/setup-search";
 import { AuthPage } from "./auth-column";
 import { ContinueTo } from "./continue-to";
 import { ResendCode } from "./resend-code";
@@ -21,12 +22,18 @@ const schema = z.object({ code: codeSchema });
 
 interface VerifyCodeFormProps {
   readonly user: User;
+  readonly isSetup: boolean;
   readonly redirectTo: string | undefined;
 }
 
-const CodeForm = ({ user, redirectTo }: VerifyCodeFormProps) => {
+const CodeForm = ({ user, isSetup, redirectTo }: VerifyCodeFormProps) => {
   const router = useRouter();
   const verify = useVerifyCode();
+  const skip = () => {
+    if (isSetup)
+      void router.navigate({ to: "/settings/business", search: setupSearch(redirectTo) });
+    else router.history.push(safeRedirect(redirectTo));
+  };
   const apiForm = useApiForm({
     schema,
     defaultValues: { code: "" },
@@ -77,7 +84,7 @@ const CodeForm = ({ user, redirectTo }: VerifyCodeFormProps) => {
       <ResendCode>
         <Button
           variant="ghost"
-          onClick={() => router.history.push(safeRedirect(redirectTo))}
+          onClick={skip}
           className="text-muted-foreground px-0 hover:bg-transparent hover:underline"
         >
           Skip for now
@@ -87,11 +94,14 @@ const CodeForm = ({ user, redirectTo }: VerifyCodeFormProps) => {
   );
 };
 
-export const VerifyCodeForm = ({ user, redirectTo }: VerifyCodeFormProps) => {
+export const VerifyCodeForm = ({ user, isSetup, redirectTo }: VerifyCodeFormProps) => {
   useCurrentUser(user);
-  return user.emailVerified ? (
-    <ContinueTo redirectTo={redirectTo} />
+  if (!user.emailVerified) {
+    return <CodeForm user={user} isSetup={isSetup} redirectTo={redirectTo} />;
+  }
+  return isSetup ? (
+    <Navigate to="/settings/business" search={setupSearch(redirectTo)} replace />
   ) : (
-    <CodeForm user={user} redirectTo={redirectTo} />
+    <ContinueTo redirectTo={redirectTo} />
   );
 };

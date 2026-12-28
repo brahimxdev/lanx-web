@@ -1,8 +1,8 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Outlet, createFileRoute } from "@tanstack/react-router";
 import { House } from "lucide-react";
-import { useEffect, useState } from "react";
-import { AppBanner } from "@/features/users";
+import { type ComponentProps, useEffect, useState } from "react";
+import { AppBanner, useBusinessProfile } from "@/features/users";
 import { queryClient, session, useSession } from "@/shared/api/session";
 import { AppShell, type NavItem, ShellFrame } from "@/shared/shell";
 import { SignInRedirect } from "@/shared/shell/sign-in-redirect";
@@ -11,6 +11,11 @@ import { MessagePage } from "@/shared/ui/message-page";
 import { Spinner } from "@/shared/ui/spinner";
 
 const NAV: readonly NavItem[] = [{ to: "/", label: "Home", icon: House }];
+
+const Shell = (props: Omit<ComponentProps<typeof AppShell>, "businessName">) => {
+  const { data } = useBusinessProfile();
+  return <AppShell {...props} businessName={data?.businessName} />;
+};
 
 const SignedInLayout = () => {
   const state = useSession();
@@ -42,7 +47,7 @@ const SignedInLayout = () => {
     case "signed-in":
       return (
         <QueryClientProvider client={queryClient}>
-          <AppShell
+          <Shell
             key={state.user.id}
             user={state.user}
             nav={NAV}
@@ -56,7 +61,7 @@ const SignedInLayout = () => {
             }
           >
             <Outlet />
-          </AppShell>
+          </Shell>
         </QueryClientProvider>
       );
   }

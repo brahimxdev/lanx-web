@@ -52,6 +52,7 @@ export const useApiForm = <Input extends FieldValues, Output>({
 }: ApiFormOptions<Input, Output>): ApiForm<Input, Output> => {
   const form = useForm<Input, unknown, Output>({
     resolver: zodResolver(schema),
+    mode: "onChange",
     defaultValues,
     shouldFocusError: false,
   });

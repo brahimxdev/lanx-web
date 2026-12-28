@@ -3,6 +3,7 @@ import { Controller } from "react-hook-form";
 import type { User } from "@/shared/api/session";
 import { changedFields } from "@/shared/form/changed-fields";
 import { FormError } from "@/shared/form/form-error";
+import { resetToSaved } from "@/shared/form/reset-to-saved";
 import { SubmitButton } from "@/shared/form/submit-button";
 import { useApiForm } from "@/shared/form/use-api-form";
 import { useUnsavedChanges } from "@/shared/form/use-unsaved-changes";
@@ -15,8 +16,6 @@ import { ImageUpload } from "@/shared/upload";
 import { useUpdateProfile } from "../api";
 import { type ProfileFields, profileSchema } from "../domain/profile-schema";
 import { timezoneOptions } from "../domain/timezones";
-
-const FIELDS = ["firstName", "lastName", "timezone"] as const;
 
 const fieldsOf = ({ firstName, lastName, timezone }: User): ProfileFields => ({
   firstName,
@@ -36,7 +35,7 @@ export const ProfileForm = ({ user }: { readonly user: User }) => {
       if (Object.keys(changes).length === 0) return;
       const sent = form.getValues();
       const saved = await update.mutateAsync(changes);
-      showSaved(saved, sent);
+      resetToSaved(form, fieldsOf(saved), sent);
       toast.success({ title: "Changes saved" });
     },
   });
@@ -44,17 +43,7 @@ export const ProfileForm = ({ user }: { readonly user: User }) => {
   const { errors, dirtyFields, isDirty } = form.formState;
   const unsavedPrompt = useUnsavedChanges({ isDirty, isSaving: apiForm.isPending });
 
-  /** Keeps what was typed and isn't saved, also while a save was running. */
-  const showSaved = (saved: User, sent?: ProfileFields) => {
-    const typed = form.getValues();
-    const unsaved = FIELDS.filter(
-      (name) => form.getFieldState(name).isDirty && typed[name] !== sent?.[name],
-    );
-    form.reset(fieldsOf(saved), { keepErrors: true, keepIsSubmitted: true });
-    for (const name of unsaved) form.setValue(name, typed[name], { shouldDirty: true });
-  };
-
-  const showNewUser = useEffectEvent(showSaved);
+  const showNewUser = useEffectEvent((saved: User) => resetToSaved(form, fieldsOf(saved)));
   useEffect(() => showNewUser(user), [user]);
 
   return (

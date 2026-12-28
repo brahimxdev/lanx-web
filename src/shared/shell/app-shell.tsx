@@ -48,6 +48,7 @@ const useHeadingFocus = (mainRef: RefObject<HTMLElement | null>) => {
 
 interface AppShellProps {
   readonly user: User;
+  readonly businessName?: string | null | undefined;
   readonly nav: readonly NavItem[];
   readonly settingsTo: LinkProps["to"];
   /** Shown below the title of every page. */
@@ -55,7 +56,14 @@ interface AppShellProps {
   readonly children: ReactNode;
 }
 
-export const AppShell = ({ user, nav, settingsTo, banner, children }: AppShellProps) => {
+export const AppShell = ({
+  user,
+  businessName,
+  nav,
+  settingsTo,
+  banner,
+  children,
+}: AppShellProps) => {
   const mainRef = useRef<HTMLElement>(null);
   useHeadingFocus(mainRef);
 
@@ -73,10 +81,12 @@ export const AppShell = ({ user, nav, settingsTo, banner, children }: AppShellPr
         sidebar={
           <>
             <NavLinks items={nav} />
-            <AccountMenu user={user} settingsTo={settingsTo} />
+            <AccountMenu user={user} businessName={businessName} settingsTo={settingsTo} />
           </>
         }
-        topBarAction={<MobileMenu nav={nav} user={user} settingsTo={settingsTo} />}
+        topBarAction={
+          <MobileMenu nav={nav} user={user} businessName={businessName} settingsTo={settingsTo} />
+        }
       >
         <PageBanner value={banner}>{children}</PageBanner>
       </ShellFrame>
