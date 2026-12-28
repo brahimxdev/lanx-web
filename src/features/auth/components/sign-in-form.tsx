@@ -14,7 +14,12 @@ const WORDS = {
   INVALID_CREDENTIALS: "That email and password don’t match. Try again, or reset your password.",
 };
 
-export const SignInForm = ({ redirectTo }: { readonly redirectTo: string | undefined }) => {
+interface SignInFormProps {
+  readonly redirectTo: string | undefined;
+  readonly isPasswordChanged?: boolean;
+}
+
+export const SignInForm = ({ redirectTo, isPasswordChanged = false }: SignInFormProps) => {
   const signIn = useSignIn();
   const apiForm = useApiForm({
     schema: credentialsSchema,
@@ -24,7 +29,13 @@ export const SignInForm = ({ redirectTo }: { readonly redirectTo: string | undef
   const { register, formState } = apiForm.form;
 
   return (
-    <AuthPage title="Sign in">
+    <AuthPage
+      title="Sign in"
+      {...(isPasswordChanged && {
+        focusTitle: true,
+        description: "Your password is changed. Sign in with the new one.",
+      })}
+    >
       <form {...apiForm.formProps} className="flex flex-col gap-6">
         <Field label="Email" error={formState.errors.email?.message}>
           <Input
@@ -34,7 +45,18 @@ export const SignInForm = ({ redirectTo }: { readonly redirectTo: string | undef
             {...register("email")}
           />
         </Field>
-        <Field label="Password" error={formState.errors.password?.message}>
+        <Field
+          label="Password"
+          error={formState.errors.password?.message}
+          action={
+            <Link
+              to="/forgot-password"
+              className="text-link block py-3 text-sm font-semibold hover:underline"
+            >
+              Forgot password?
+            </Link>
+          }
+        >
           <PasswordInput
             autoComplete="current-password"
             className="h-12 pl-3.5"

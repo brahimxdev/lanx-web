@@ -3,6 +3,7 @@ import { currentUserKey } from "@/features/users";
 import { ApiError } from "@/shared/api/api-error";
 import { api, session } from "@/shared/api/session";
 import type { Credentials } from "./domain/credentials-schema";
+import type { ResetByCode } from "./domain/reset-schema";
 import type { SignUpDetails } from "./domain/sign-up-schema";
 
 export const useSignIn = () =>
@@ -77,4 +78,38 @@ export const useResendCode = () =>
         session.updateUser(data);
       }
     },
+  });
+
+export const useRequestReset = () =>
+  useMutation({
+    mutationFn: async (email: string) => {
+      await api.POST("/api/v1/auth/password-reset/request", { body: { email } });
+    },
+  });
+
+/** A reset ends every session, this browser's too. */
+const endSession = async () => {
+  if (session.getState().status !== "signed-in") return;
+  // The password is changed even if this can't reach the API.
+  await session.refresh().catch(() => undefined);
+};
+
+export const useResetByCode = () =>
+  useMutation({
+    mutationFn: async (body: ResetByCode) => {
+      await api.POST("/api/v1/auth/password-reset/confirm-code", { body });
+      await endSession();
+    },
+    // It holds the password.
+    gcTime: 0,
+  });
+
+export const useResetByLink = () =>
+  useMutation({
+    mutationFn: async (body: { readonly token: string; readonly password: string }) => {
+      await api.POST("/api/v1/auth/password-reset/confirm", { body });
+      await endSession();
+    },
+    // It holds the password.
+    gcTime: 0,
   });
