@@ -1,6 +1,8 @@
-import { LogOut } from "lucide-react";
+import type { LinkProps } from "@tanstack/react-router";
+import { LogOut, Settings2 } from "lucide-react";
 import { type User, session } from "@/shared/api/session";
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/shared/ui/menu";
+import { Avatar } from "@/shared/ui/avatar";
+import { Menu, MenuContent, MenuItem, MenuLink, MenuTrigger } from "@/shared/ui/menu";
 import { toast } from "@/shared/ui/toast";
 
 const signOut = async () => {
@@ -11,19 +13,17 @@ const signOut = async () => {
   }
 };
 
-const initialsOf = ({ firstName, lastName }: User): string =>
-  [firstName, lastName ?? ""].map((name) => /^./u.exec(name)?.[0].toUpperCase() ?? "").join("");
+interface AccountMenuProps {
+  readonly user: User;
+  readonly settingsTo: LinkProps["to"];
+  readonly onNavigate?: () => void;
+}
 
-export const AccountMenu = ({ user }: { readonly user: User }) => (
+export const AccountMenu = ({ user, settingsTo, onNavigate }: AccountMenuProps) => (
   <div className="border-border -mb-1 border-t pt-1">
     <Menu>
       <MenuTrigger className="hover:bg-border rounded-control flex w-full cursor-pointer items-center gap-3 px-3 py-2 text-left transition-colors">
-        <span
-          aria-hidden
-          className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
-        >
-          {initialsOf(user)}
-        </span>
+        <Avatar user={user} />
         <span className="flex min-w-0 flex-col">
           <span className="sr-only">Account: </span>
           <span className="truncate text-sm font-semibold">
@@ -33,6 +33,10 @@ export const AccountMenu = ({ user }: { readonly user: User }) => (
         </span>
       </MenuTrigger>
       <MenuContent side="top">
+        <MenuLink to={settingsTo} onClick={onNavigate}>
+          <Settings2 aria-hidden strokeWidth={1.75} />
+          Settings
+        </MenuLink>
         <MenuItem onClick={() => void signOut()}>
           <LogOut aria-hidden strokeWidth={1.75} />
           Sign out

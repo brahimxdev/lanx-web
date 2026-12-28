@@ -1,3 +1,4 @@
+import type { LinkProps } from "@tanstack/react-router";
 import { Menu as MenuIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import type { User } from "@/shared/api/session";
@@ -10,11 +11,17 @@ import { type NavItem, NavLinks } from "./nav-links";
 interface MobileMenuProps {
   readonly nav: readonly NavItem[];
   readonly user: User;
+  readonly settingsTo: LinkProps["to"];
 }
 
-export const MobileMenu = ({ nav, user }: MobileMenuProps) => {
+export const MobileMenu = ({ nav, user, settingsTo }: MobileMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const hasNavigated = useRef(false);
+
+  const closeAfterNavigation = () => {
+    hasNavigated.current = true;
+    setIsOpen(false);
+  };
 
   return (
     <Dialog
@@ -38,14 +45,8 @@ export const MobileMenu = ({ nav, user }: MobileMenuProps) => {
           hasNavigated.current ? document.querySelector<HTMLElement>("main h1") : true
         }
       >
-        <NavLinks
-          items={nav}
-          onNavigate={() => {
-            hasNavigated.current = true;
-            setIsOpen(false);
-          }}
-        />
-        <AccountMenu user={user} />
+        <NavLinks items={nav} onNavigate={closeAfterNavigation} />
+        <AccountMenu user={user} settingsTo={settingsTo} onNavigate={closeAfterNavigation} />
       </DialogContent>
     </Dialog>
   );

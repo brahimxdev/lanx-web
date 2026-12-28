@@ -8,5 +8,10 @@ interface BannerOptions {
   readonly isDismissed: boolean;
 }
 
-export const bannerFor = ({ user }: BannerOptions): Banner =>
-  user.emailVerified ? null : "verify-email";
+const UTC_NAMES = /^(Etc\/)?(UTC|UCT|GMT|Universal|Zulu)$/;
+
+export const bannerFor = ({ user, browserTimezone, isDismissed }: BannerOptions): Banner => {
+  if (!user.emailVerified) return "verify-email";
+  const isBetterKnown = Boolean(browserTimezone) && !UTC_NAMES.test(browserTimezone ?? "");
+  return user.timezone === "UTC" && isBetterKnown && !isDismissed ? "set-timezone" : null;
+};

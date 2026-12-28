@@ -1,4 +1,4 @@
-import { useRouterState } from "@tanstack/react-router";
+import { type LinkProps, useRouterState } from "@tanstack/react-router";
 import { type ReactNode, type RefObject, useEffect, useRef } from "react";
 import type { User } from "@/shared/api/session";
 import { Logo } from "@/shared/ui/logo";
@@ -49,12 +49,13 @@ const useHeadingFocus = (mainRef: RefObject<HTMLElement | null>) => {
 interface AppShellProps {
   readonly user: User;
   readonly nav: readonly NavItem[];
+  readonly settingsTo: LinkProps["to"];
   /** Shown below the title of every page. */
   readonly banner?: ReactNode;
   readonly children: ReactNode;
 }
 
-export const AppShell = ({ user, nav, banner, children }: AppShellProps) => {
+export const AppShell = ({ user, nav, settingsTo, banner, children }: AppShellProps) => {
   const mainRef = useRef<HTMLElement>(null);
   useHeadingFocus(mainRef);
 
@@ -72,10 +73,10 @@ export const AppShell = ({ user, nav, banner, children }: AppShellProps) => {
         sidebar={
           <>
             <NavLinks items={nav} />
-            <AccountMenu user={user} />
+            <AccountMenu user={user} settingsTo={settingsTo} />
           </>
         }
-        topBarAction={<MobileMenu nav={nav} user={user} />}
+        topBarAction={<MobileMenu nav={nav} user={user} settingsTo={settingsTo} />}
       >
         <PageBanner value={banner}>{children}</PageBanner>
       </ShellFrame>
