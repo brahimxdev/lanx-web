@@ -1,0 +1,27 @@
+name: API types
+
+# Separate from checks.yml so that an API release doesn't block unrelated PRs.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  current:
+    name: API types are current
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Compare with the published API
+        run: |
+          if ! npm run api:types -- --check; then
+            echo "::error::Run npm run api:types and commit the result."
+            exit 1
+          fi
