@@ -4,6 +4,7 @@ import { PageHeader } from "@/shared/ui/page-header";
 const SECTIONS: readonly { readonly to: LinkProps["to"]; readonly label: string }[] = [
   { to: "/settings/profile", label: "Profile" },
   { to: "/settings/business", label: "Business" },
+  { to: "/settings/security", label: "Security" },
 ];
 
 const SectionLinks = () => (
