@@ -4168,6 +4168,8 @@ export interface operations {
                                 status: "pending" | "completed";
                                 /** Format: date-time */
                                 completedAt: string | null;
+                                /** Format: uuid */
+                                invoiceId: string | null;
                             }[];
                         };
                         progress: {
@@ -4238,6 +4240,8 @@ export interface operations {
                                 status: "pending" | "completed";
                                 /** Format: date-time */
                                 completedAt: string | null;
+                                /** Format: uuid */
+                                invoiceId: string | null;
                             }[];
                         };
                         progress: {
@@ -4357,6 +4361,8 @@ export interface operations {
                                 status: "pending" | "completed";
                                 /** Format: date-time */
                                 completedAt: string | null;
+                                /** Format: uuid */
+                                invoiceId: string | null;
                             }[];
                         };
                         progress: {
@@ -4465,6 +4471,8 @@ export interface operations {
                                 status: "pending" | "completed";
                                 /** Format: date-time */
                                 completedAt: string | null;
+                                /** Format: uuid */
+                                invoiceId: string | null;
                             }[];
                         };
                         progress: {
@@ -4535,6 +4543,8 @@ export interface operations {
                                 status: "pending" | "completed";
                                 /** Format: date-time */
                                 completedAt: string | null;
+                                /** Format: uuid */
+                                invoiceId: string | null;
                             }[];
                         };
                         progress: {
@@ -4605,6 +4615,8 @@ export interface operations {
                                 status: "pending" | "completed";
                                 /** Format: date-time */
                                 completedAt: string | null;
+                                /** Format: uuid */
+                                invoiceId: string | null;
                             }[];
                         };
                         progress: {
@@ -4675,6 +4687,8 @@ export interface operations {
                                 status: "pending" | "completed";
                                 /** Format: date-time */
                                 completedAt: string | null;
+                                /** Format: uuid */
+                                invoiceId: string | null;
                             }[];
                         };
                         progress: {
@@ -4728,6 +4742,8 @@ export interface operations {
                         status: "pending" | "completed";
                         /** Format: date-time */
                         completedAt: string | null;
+                        /** Format: uuid */
+                        invoiceId: string | null;
                     };
                 };
             };
@@ -4766,6 +4782,8 @@ export interface operations {
                         status: "pending" | "completed";
                         /** Format: date-time */
                         completedAt: string | null;
+                        /** Format: uuid */
+                        invoiceId: string | null;
                     };
                 };
             };
