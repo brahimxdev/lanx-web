@@ -1,5 +1,7 @@
 export { AuthColumn } from "./components/auth-column";
 export { CallbackPage } from "./components/callback-page";
+export { ChangePasswordForm } from "./components/change-password-form";
+export { DeviceList } from "./components/device-list";
 export { ForgotPasswordForm } from "./components/forgot-password-form";
 export { ResetPasswordPage } from "./components/reset-password-page";
 export { SignInForm } from "./components/sign-in-form";
