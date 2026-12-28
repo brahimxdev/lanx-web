@@ -3,8 +3,14 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SIGN_IN, answerRefresh, problem, tokensFor } from "@/shared/api/session/__tests__/support";
-import { server } from "../../../test/server";
+import {
+  SIGN_IN,
+  answerRefresh,
+  problem,
+  tokensFor,
+  unverifiedTokensFor,
+} from "@/shared/api/session/__tests__/support";
+import { API_URL, server } from "../../../test/server";
 
 beforeEach(() => {
   Object.defineProperty(navigator, "locks", {
@@ -165,6 +171,50 @@ describe("returning after sign-in", () => {
       expect(router.state.location.href).toBe("/");
     },
   );
+});
+
+describe("signing up", () => {
+  const signUp = async () => {
+    answerRefresh(signedOut);
+    server.use(
+      http.post(`${API_URL}/api/v1/auth/sign-up`, () =>
+        HttpResponse.json({ status: "pending_verification", detail: "" }, { status: 202 }),
+      ),
+      http.post(SIGN_IN, () => HttpResponse.json(unverifiedTokensFor("user-1", "token"))),
+    );
+    const { router } = await open("/?tab=a");
+    await userEvent.click(await screen.findByRole("link", { name: "Create an account" }));
+    await userEvent.type(await screen.findByLabelText("First name"), "Ada");
+    await userEvent.type(screen.getByLabelText("Email"), "ada@example.com");
+    await userEvent.type(screen.getByLabelText("Password"), "correct horse{Enter}");
+    await screen.findByRole("heading", { name: "Verify your email" });
+    expect(router.state.location.search).toEqual({ setup: true, redirectTo: "/?tab=a" });
+    return router;
+  };
+
+  it("leads through the code to the page asked for", async () => {
+    server.use(
+      http.post(`${API_URL}/api/v1/auth/email/verify-code`, () =>
+        HttpResponse.json(tokensFor("user-1", "token").user),
+      ),
+    );
+    const router = await signUp();
+    await userEvent.click(screen.getByRole("textbox", { name: /Code/ }));
+    await userEvent.keyboard("407912");
+
+    expect(await homeHeading()).toBeInTheDocument();
+    expect(router.state.location.href).toBe("/?tab=a");
+    expect(screen.queryByRole("link", { name: "Verify email" })).not.toBeInTheDocument();
+  });
+
+  it("shows the banner below the title after skipping the code", async () => {
+    await signUp();
+    await userEvent.click(screen.getByRole("button", { name: "Skip for now" }));
+
+    const heading = await homeHeading();
+    const banner = screen.getByRole("link", { name: "Verify email" });
+    expect(heading.compareDocumentPosition(banner)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
 });
 
 describe("pages for anyone", () => {

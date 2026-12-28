@@ -1,6 +1,9 @@
-import { useMutation } from "@tanstack/react-query";
-import { session } from "@/shared/api/session";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { currentUserKey } from "@/features/users";
+import { ApiError } from "@/shared/api/api-error";
+import { api, session } from "@/shared/api/session";
 import type { Credentials } from "./domain/credentials-schema";
+import type { SignUpDetails } from "./domain/sign-up-schema";
 
 export const useSignIn = () =>
   useMutation({
@@ -14,4 +17,64 @@ export const useSignIn = () =>
       }),
     // It holds the password.
     gcTime: 0,
+  });
+
+const isTimezoneRefused = (error: unknown): boolean =>
+  error instanceof ApiError &&
+  error.code === "VALIDATION_FAILED" &&
+  error.fieldErrors.some(({ path }) => path === "timezone");
+
+export const useSignUp = () =>
+  useMutation({
+    mutationFn: async (details: SignUpDetails) => {
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      try {
+        await api.POST("/api/v1/auth/sign-up", {
+          body: { ...details, ...(timezone && { timezone }) },
+        });
+      } catch (error) {
+        if (!isTimezoneRefused(error)) throw error;
+        await api.POST("/api/v1/auth/sign-up", { body: details });
+      }
+    },
+    // It holds the password.
+    gcTime: 0,
+  });
+
+export const useVerifyLink = () =>
+  useMutation({
+    mutationFn: async (token: string) => {
+      const { data } = await api.POST("/api/v1/auth/email/verify", { body: { token } });
+      session.updateUser(data);
+      await session.load();
+    },
+    gcTime: 0,
+  });
+
+export const useVerifyCode = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (code: string) => {
+      const { data } = await api.POST("/api/v1/auth/email/verify-code", { body: { code } });
+      // An answer from before the code was accepted would undo the update.
+      await queryClient.cancelQueries({ queryKey: currentUserKey });
+      session.updateUser(data);
+    },
+    gcTime: 0,
+  });
+};
+
+export const useResendCode = () =>
+  useMutation({
+    mutationFn: async () => {
+      try {
+        await api.POST("/api/v1/auth/email/verification");
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.code !== "AUTH_EMAIL_ALREADY_VERIFIED") {
+          throw error;
+        }
+        const { data } = await api.GET("/api/v1/me");
+        session.updateUser(data);
+      }
+    },
   });

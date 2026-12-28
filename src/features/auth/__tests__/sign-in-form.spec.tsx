@@ -156,10 +156,19 @@ describe("before the session is known", () => {
   });
 });
 
+it("links to sign-up and keeps redirectTo", async () => {
+  await openSignedOut("/clients");
+
+  expect(screen.getByRole("link", { name: "Create an account" })).toHaveAttribute(
+    "href",
+    "/sign-up?redirectTo=%2Fclients",
+  );
+});
+
 describe("provider buttons", () => {
   it("link to each configured provider with the encoded path", async () => {
     await openSignedOut("/clients?name=Zoë");
-    const links = screen.getAllByRole("link");
+    const links = screen.getAllByRole("link", { name: /^Continue with/ });
 
     expect(links.map((link) => link.textContent)).toEqual([
       "Continue with Google",
@@ -175,7 +184,7 @@ describe("provider buttons", () => {
     vi.stubEnv("VITE_OIDC_PROVIDERS", "");
     await openSignedOut();
 
-    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^Continue with/ })).not.toBeInTheDocument();
     expect(screen.queryByText("or")).not.toBeInTheDocument();
   });
 });
