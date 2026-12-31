@@ -1,6 +1,6 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { cn } from "@/shared/lib/cn";
 import { buttonVariants } from "./button";
 
@@ -18,6 +18,8 @@ interface DialogContentProps {
   readonly title: ReactNode;
   readonly closeLabel?: string;
   readonly side?: keyof typeof SIDES;
+  readonly ref?: Ref<HTMLDivElement>;
+  readonly initialFocus?: DialogPrimitive.Popup.Props["initialFocus"];
   readonly finalFocus?: DialogPrimitive.Popup.Props["finalFocus"];
   readonly children: ReactNode;
 }
@@ -26,12 +28,16 @@ export const DialogContent = ({
   title,
   closeLabel = "Close",
   side = "center",
+  ref,
+  initialFocus,
   finalFocus,
   children,
 }: DialogContentProps) => (
   <DialogPrimitive.Portal>
     <DialogPrimitive.Backdrop className="bg-foreground/40 fixed inset-0 z-40" />
     <DialogPrimitive.Popup
+      ref={ref}
+      initialFocus={initialFocus}
       finalFocus={finalFocus}
       className={cn("bg-card fixed z-50 flex flex-col overflow-y-auto shadow-lg", SIDES[side])}
     >

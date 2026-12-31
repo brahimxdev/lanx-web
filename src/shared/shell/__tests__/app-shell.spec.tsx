@@ -6,7 +6,7 @@ import {
   createRoute,
   createRouter,
 } from "@tanstack/react-router";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { House } from "lucide-react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -76,6 +76,29 @@ describe("AppShell", () => {
     const dialog = await screen.findByRole("dialog");
 
     expect(within(dialog).getByRole("img", { name: "Lanx" })).toBeInTheDocument();
+  });
+
+  it("opens the mobile menu after one press, focusing the first control", async () => {
+    await setup();
+    const trigger = screen.getByRole("button", { name: "Open menu" });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(trigger);
+    const dialog = await screen.findByRole("dialog", { name: "Lanx" });
+
+    await waitFor(() =>
+      expect(within(dialog).getByRole("button", { name: "Close menu" })).toHaveFocus(),
+    );
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("focuses the mobile menu itself when it is opened by touch", async () => {
+    await setup();
+    await userEvent.pointer({
+      keys: "[TouchA]",
+      target: screen.getByRole("button", { name: "Open menu" }),
+    });
+
+    await waitFor(() => expect(screen.getByRole("dialog")).toHaveFocus());
   });
 
   it("opens and closes the mobile menu by keyboard, returning focus", async () => {
