@@ -1,59 +1,47 @@
-import type { LinkProps } from "@tanstack/react-router";
 import { Menu as MenuIcon } from "lucide-react";
-import { useRef, useState } from "react";
-import type { User } from "@/shared/api/session";
+import { useRef } from "react";
 import { buttonVariants } from "@/shared/ui/button";
-import { Dialog, DialogContent, DialogTrigger } from "@/shared/ui/dialog";
-import { Logo } from "@/shared/ui/logo";
-import { AccountMenu } from "./account-menu";
-import { type NavItem, NavLinks } from "./nav-links";
+import type { MobileMenuProps } from "./mobile-menu-dialog";
+import { usePopupOnDemand } from "./use-popup-on-demand";
 
-interface MobileMenuProps {
-  readonly nav: readonly NavItem[];
-  readonly user: User;
-  readonly businessName?: string | null | undefined;
-  readonly settingsTo: LinkProps["to"];
-}
+const loadDialog = async () => (await import("./mobile-menu-dialog")).MobileMenuDialog;
 
-export const MobileMenu = ({ nav, user, businessName, settingsTo }: MobileMenuProps) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const hasNavigated = useRef(false);
-
-  const closeAfterNavigation = () => {
-    hasNavigated.current = true;
-    setIsOpen(false);
-  };
+export const MobileMenu = (props: MobileMenuProps) => {
+  const { Content, isOpen, onOpenChange, preload } = usePopupOnDemand(loadDialog);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const isTouchRef = useRef(false);
 
   return (
-    <Dialog
-      open={isOpen}
-      onOpenChange={(open) => {
-        hasNavigated.current = false;
-        setIsOpen(open);
-      }}
-    >
-      <DialogTrigger
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
         aria-label="Open menu"
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        onPointerEnter={preload}
+        onFocus={preload}
+        onPointerDown={({ pointerType }) => {
+          isTouchRef.current = pointerType === "touch";
+        }}
+        onClick={({ detail }) => {
+          // A press by keyboard has no pointer event to reset this.
+          if (detail === 0) isTouchRef.current = false;
+          onOpenChange(true);
+        }}
         className={buttonVariants({ variant: "ghost", size: "icon" })}
       >
         <MenuIcon aria-hidden />
-      </DialogTrigger>
-      <DialogContent
-        side="left"
-        closeLabel="Close menu"
-        title={<Logo className="ml-3" />}
-        finalFocus={() =>
-          hasNavigated.current ? document.querySelector<HTMLElement>("main h1") : true
-        }
-      >
-        <NavLinks items={nav} onNavigate={closeAfterNavigation} />
-        <AccountMenu
-          user={user}
-          businessName={businessName}
-          settingsTo={settingsTo}
-          onNavigate={closeAfterNavigation}
+      </button>
+      {Content && (
+        <Content
+          {...props}
+          isOpen={isOpen}
+          onOpenChange={onOpenChange}
+          triggerRef={triggerRef}
+          isTouchRef={isTouchRef}
         />
-      </DialogContent>
-    </Dialog>
+      )}
+    </>
   );
 };
