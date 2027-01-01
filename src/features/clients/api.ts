@@ -39,6 +39,8 @@ export const useClientList = (search: ClientListSearch) => {
     getNextPageParam: (page) => page.nextCursor,
     select: ({ pages }) => uniqueClients(pages.flatMap((page) => page.data)),
     staleTime: 30_000,
+    // Offline, a read would otherwise wait on the skeleton and never offer Retry.
+    networkMode: "always",
     placeholderData: keepPreviousData,
   });
 

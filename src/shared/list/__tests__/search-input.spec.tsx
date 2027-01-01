@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createRef } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SearchInput } from "..";
 
@@ -149,4 +150,11 @@ it("takes at most 100 characters", async () => {
   await userEvent.paste("a".repeat(120));
 
   expect(input).toHaveValue("a".repeat(100));
+});
+
+it("gives its box to the page, to focus", () => {
+  const box = createRef<HTMLInputElement>();
+  render(<SearchInput ref={box} label="Search items" value="" onSearch={() => undefined} />);
+
+  expect(box.current).toBe(screen.getByRole("searchbox", { name: "Search items" }));
 });

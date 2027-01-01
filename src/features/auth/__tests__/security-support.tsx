@@ -4,7 +4,7 @@ import { answerRefresh, tokensFor } from "@/shared/api/session/__tests__/support
 import { answerBusiness } from "../../../../test/business";
 import { API_URL, server } from "../../../../test/server";
 import type { Device } from "../domain/device";
-import { renderApp } from "./support";
+import { renderApp } from "../../../../test/app";
 
 export const DEVICES = `${API_URL}/api/v1/auth/sessions`;
 

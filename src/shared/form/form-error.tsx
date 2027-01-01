@@ -1,26 +1,9 @@
 import type { ReactNode } from "react";
-import { ApiError, NetworkError } from "@/shared/api/api-error";
-import { formatWait } from "@/shared/lib/wait-time";
+import { ApiError } from "@/shared/api/api-error";
 import { ErrorMessage } from "@/shared/ui/error-message";
 import type { ApiForm } from "./use-api-form";
 
 type Words = Readonly<Record<string, ReactNode>>;
-
-const wordsFor = (error: unknown, words: Words): ReactNode => {
-  if (error instanceof ApiError) {
-    const own = words[error.code];
-    if (own !== undefined) return own;
-    if (error.status === 429) {
-      return error.retryAfterSeconds === null
-        ? "Too many attempts. Try again later."
-        : `Too many attempts. Try again in ${formatWait(error.retryAfterSeconds)}.`;
-    }
-  }
-  if (error instanceof NetworkError || (error instanceof ApiError && error.status === 503)) {
-    return "Can’t reach Lanx. Try again in a moment.";
-  }
-  return "Something went wrong.";
-};
 
 interface FormErrorProps {
   readonly form: Pick<ApiForm, "formError" | "unplacedErrors" | "hasSummary">;
@@ -34,7 +17,10 @@ export const FormError = ({
 }: FormErrorProps) => {
   if (unplacedErrors.length === 0) {
     return formError === null ? null : (
-      <ErrorMessage error={formError} message={wordsFor(formError, words)} />
+      <ErrorMessage
+        error={formError}
+        message={formError instanceof ApiError ? words[formError.code] : undefined}
+      />
     );
   }
   return hasSummary ? null : (

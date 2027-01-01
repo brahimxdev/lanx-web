@@ -1,10 +1,15 @@
 import type { ReactNode } from "react";
 import { ApiError, NetworkError } from "@/shared/api/api-error";
+import { formatWait } from "@/shared/lib/wait-time";
 
 const messageOf = (error: unknown): string => {
-  if (error instanceof ApiError) return error.message;
-  if (error instanceof NetworkError) {
-    return "Can’t reach Lanx. You may be offline, or Lanx may be having a problem.";
+  if (error instanceof ApiError && error.status === 429) {
+    return error.retryAfterSeconds === null
+      ? "Too many attempts. Try again later."
+      : `Too many attempts. Try again in ${formatWait(error.retryAfterSeconds)}.`;
+  }
+  if (error instanceof NetworkError || (error instanceof ApiError && error.status === 503)) {
+    return "Can’t reach Lanx. Try again in a moment.";
   }
   return "Something went wrong.";
 };

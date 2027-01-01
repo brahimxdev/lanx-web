@@ -1,5 +1,5 @@
 import { Search } from "lucide-react";
-import { type KeyboardEvent, useEffect, useEffectEvent, useState } from "react";
+import { type KeyboardEvent, type Ref, useEffect, useEffectEvent, useState } from "react";
 import { Input } from "@/shared/ui/input";
 
 const WAIT_MS = 300;
@@ -9,9 +9,10 @@ interface SearchInputProps {
   readonly label: string;
   readonly value: string;
   readonly onSearch: (text: string) => void;
+  readonly ref?: Ref<HTMLInputElement>;
 }
 
-export const SearchInput = ({ label, value, onSearch }: SearchInputProps) => {
+export const SearchInput = ({ label, value, onSearch, ref }: SearchInputProps) => {
   const [text, setText] = useState(value);
   const [waiting, setWaiting] = useState<string | null>(null);
   const [lastValue, setLastValue] = useState(value);
@@ -55,6 +56,7 @@ export const SearchInput = ({ label, value, onSearch }: SearchInputProps) => {
         className="text-muted-foreground pointer-events-none absolute inset-y-0 left-3 my-auto size-5"
       />
       <Input
+        ref={ref}
         type="search"
         aria-label={label}
         placeholder={label}
