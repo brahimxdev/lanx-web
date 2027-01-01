@@ -1,4 +1,4 @@
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, onlineManager } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
@@ -36,6 +36,18 @@ const namesOf = (clients: readonly { displayName: string }[] | undefined) =>
   clients?.map((client) => client.displayName);
 
 describe("useClientList", () => {
+  it("fails when offline instead of waiting", async () => {
+    onlineManager.setOnline(false);
+    try {
+      server.use(http.get(CLIENTS, () => problem(500, "INTERNAL")));
+      const { result } = setUp(() => useClientList({}));
+
+      await waitFor(() => expect(result.current.error).not.toBeNull());
+    } finally {
+      onlineManager.setOnline(true);
+    }
+  });
+
   it("sends the filter, search and sort, and adds the next page", async () => {
     const sent = answerClients([ADA, BOLA, CHI], { pageSize: 2 });
     const { result } = setUp(() => useClientList({ status: "all", sort: "-name" }));

@@ -4,7 +4,7 @@ import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { answerRefresh, problem, tokensFor } from "@/shared/api/session/__tests__/support";
 import { API_URL, server } from "../../../../test/server";
-import { renderApp } from "./support";
+import { renderApp } from "../../../../test/app";
 
 const CONFIRM = `${API_URL}/api/v1/auth/password-reset/confirm-code`;
 const REQUEST = `${API_URL}/api/v1/auth/password-reset/request`;
