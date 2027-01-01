@@ -176,6 +176,20 @@ describe("the address", () => {
     expect(href()).toBe("/clients");
     expect(searchBox()).toHaveValue("");
   });
+
+  it("keeps the filter, search and sort on Back from a client", async () => {
+    answerClients(ALL);
+    const { router, href } = await open("/clients?status=all&q=ola&sort=-name");
+    await shows("Bola");
+    await userEvent.click(screen.getByRole("link", { name: "Bola" }));
+    await screen.findByRole("heading", { name: "Bola", level: 1 });
+    act(() => void router.history.back());
+    await shows("Bola");
+
+    expect(href()).toBe("/clients?status=all&q=ola&sort=-name");
+    expect(searchBox()).toHaveValue("ola");
+    expect(await sortButton("Name Z–A")).toBeInTheDocument();
+  });
 });
 
 describe("no rows", () => {
