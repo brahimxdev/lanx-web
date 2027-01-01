@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, use, useId, useState } from "react";
 import { useCountries } from "@/shared/api/reference";
+import { addressLines } from "@/shared/lib/address";
 import { formatDateOnly, todayIn } from "@/shared/lib/dates";
 import { buttonVariants } from "@/shared/ui/button";
 import { ErrorMessage } from "@/shared/ui/error-message";
@@ -8,7 +9,7 @@ import { PageBanner, PageHeader } from "@/shared/ui/page-header";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { StatusBadge } from "@/shared/ui/status-badge";
 import { isClientMissing, useClient } from "../api";
-import { addressLines, mailtoHref, personName, telHref } from "../domain/client-details";
+import { mailtoHref, personName, telHref } from "../domain/client-details";
 import type { Client } from "../domain/client-schema";
 import { ClientActions } from "./client-actions";
 import { ClientLoadError } from "./client-load-error";
@@ -62,7 +63,10 @@ const ClientDetails = ({ client, timezone }: ClientDetailsProps) => {
   const notesId = useId();
   const countries = useCountries();
   const country = countries.data?.find(({ code }) => code === client.country);
-  const address = addressLines(client, country?.name ?? null);
+  const address = addressLines(
+    { ...client, line1: client.addressLine1, line2: client.addressLine2 },
+    country?.name ?? null,
+  );
 
   return (
     <div className={COLUMNS}>

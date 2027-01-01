@@ -57,6 +57,7 @@ export const answerBusiness = (
 };
 
 export const COUNTRIES = `${API_URL}/api/v1/reference/countries`;
+export const CURRENCIES = `${API_URL}/api/v1/reference/currencies`;
 export const PROFESSIONS = `${API_URL}/api/v1/reference/professions`;
 
 export const answerReference = () =>
@@ -66,6 +67,14 @@ export const answerReference = () =>
         data: [
           { code: "GH", name: "Ghana", defaultCurrency: "GHS" },
           { code: "NG", name: "Nigeria", defaultCurrency: "NGN" },
+        ],
+      }),
+    ),
+    http.get(CURRENCIES, () =>
+      HttpResponse.json({
+        data: [
+          { code: "JPY", name: "Japanese Yen", symbol: "¥", narrowSymbol: "¥", minorUnits: 0 },
+          { code: "USD", name: "US Dollar", symbol: "$", narrowSymbol: "$", minorUnits: 2 },
         ],
       }),
     ),

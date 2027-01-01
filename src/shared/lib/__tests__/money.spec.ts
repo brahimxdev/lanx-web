@@ -3,6 +3,7 @@ import {
   MAX_MINOR_AMOUNT,
   MoneyRangeError,
   applyRateBps,
+  changeMinorUnits,
   formatMoney,
   isValidQuantity,
   lineAmount,
@@ -231,6 +232,34 @@ describe("toMoneyInput", () => {
 
   it("rejects an amount that isn't an integer", () => {
     expect(() => toMoneyInput(10.5, 2)).toThrow(MoneyRangeError);
+  });
+});
+
+describe("changeMinorUnits", () => {
+  it.each([
+    [50_000, 2, 0, 500, false],
+    [500, 0, 2, 50_000, false],
+    [500, 0, 3, 500_000, false],
+    [500_000, 3, 0, 500, false],
+    [1050, 2, 3, 10_500, false],
+    [10_500, 3, 2, 1050, false],
+    [1234, 2, 2, 1234, false],
+    [0, 2, 0, 0, false],
+    [1050, 2, 0, 10, true],
+    [1150, 2, 0, 12, true],
+    [1051, 2, 0, 11, true],
+    [1005, 3, 2, 100, true],
+    [1015, 3, 2, 102, true],
+    [1500, 3, 0, 2, true],
+    [49, 2, 0, 0, true],
+    [-1150, 2, 0, -12, true],
+  ])("%i from %i to %i decimals is %i, rounded: %s", (amount, from, to, expected, isRounded) => {
+    expect(changeMinorUnits(amount, from, to)).toEqual({ amount: expected, isRounded });
+  });
+
+  it("is exact at the maximum, and throws above it", () => {
+    expect(changeMinorUnits(MAX_MINOR_AMOUNT / 100, 0, 2).amount).toBe(MAX_MINOR_AMOUNT);
+    expect(() => changeMinorUnits(MAX_MINOR_AMOUNT / 100 + 1, 0, 2)).toThrow(MoneyRangeError);
   });
 });
 
