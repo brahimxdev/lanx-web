@@ -19,12 +19,14 @@ import { Route as AuthSignInRouteImport } from "./routes/_auth/sign-in";
 import { Route as AuthSignUpRouteImport } from "./routes/_auth/sign-up";
 import { Route as AuthVerifyEmailRouteImport } from "./routes/_auth/verify-email";
 import { Route as AppClientsIndexRouteImport } from "./routes/_app/clients/index";
+import { Route as AppClientsNewRouteImport } from "./routes/_app/clients/new";
 import { Route as AppSettingsIndexRouteImport } from "./routes/_app/settings/index";
 import { Route as AppSettingsBusinessRouteImport } from "./routes/_app/settings/business";
 import { Route as AppSettingsProfileRouteImport } from "./routes/_app/settings/profile";
 import { Route as AppSettingsSecurityRouteImport } from "./routes/_app/settings/security";
 import { Route as AuthAuthCallbackRouteImport } from "./routes/_auth/auth/callback";
 import { Route as AppClientsIdIndexRouteImport } from "./routes/_app/clients/$id/index";
+import { Route as AppClientsIdEditRouteImport } from "./routes/_app/clients/$id/edit";
 
 const AppRoute = AppRouteImport.update({
   id: "/_app",
@@ -74,6 +76,11 @@ const AppClientsIndexRoute = AppClientsIndexRouteImport.update({
   path: "/clients/",
   getParentRoute: () => AppRoute,
 } as any);
+const AppClientsNewRoute = AppClientsNewRouteImport.update({
+  id: "/clients/new",
+  path: "/clients/new",
+  getParentRoute: () => AppRoute,
+} as any);
 const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
   id: "/",
   path: "/",
@@ -104,6 +111,11 @@ const AppClientsIdIndexRoute = AppClientsIdIndexRouteImport.update({
   path: "/clients/$id/",
   getParentRoute: () => AppRoute,
 } as any);
+const AppClientsIdEditRoute = AppClientsIdEditRouteImport.update({
+  id: "/clients/$id/edit",
+  path: "/clients/$id/edit",
+  getParentRoute: () => AppRoute,
+} as any);
 
 export interface FileRoutesByFullPath {
   "/": typeof AppIndexRoute;
@@ -113,12 +125,14 @@ export interface FileRoutesByFullPath {
   "/sign-in": typeof AuthSignInRoute;
   "/sign-up": typeof AuthSignUpRoute;
   "/verify-email": typeof AuthVerifyEmailRoute;
+  "/clients/new": typeof AppClientsNewRoute;
   "/settings/business": typeof AppSettingsBusinessRoute;
   "/settings/profile": typeof AppSettingsProfileRoute;
   "/settings/security": typeof AppSettingsSecurityRoute;
   "/auth/callback": typeof AuthAuthCallbackRoute;
   "/clients/": typeof AppClientsIndexRoute;
   "/settings/": typeof AppSettingsIndexRoute;
+  "/clients/$id/edit": typeof AppClientsIdEditRoute;
   "/clients/$id/": typeof AppClientsIdIndexRoute;
 }
 export interface FileRoutesByTo {
@@ -128,12 +142,14 @@ export interface FileRoutesByTo {
   "/sign-in": typeof AuthSignInRoute;
   "/sign-up": typeof AuthSignUpRoute;
   "/verify-email": typeof AuthVerifyEmailRoute;
+  "/clients/new": typeof AppClientsNewRoute;
   "/settings/business": typeof AppSettingsBusinessRoute;
   "/settings/profile": typeof AppSettingsProfileRoute;
   "/settings/security": typeof AppSettingsSecurityRoute;
   "/auth/callback": typeof AuthAuthCallbackRoute;
   "/clients": typeof AppClientsIndexRoute;
   "/settings": typeof AppSettingsIndexRoute;
+  "/clients/$id/edit": typeof AppClientsIdEditRoute;
   "/clients/$id": typeof AppClientsIdIndexRoute;
 }
 export interface FileRoutesById {
@@ -147,12 +163,14 @@ export interface FileRoutesById {
   "/_auth/sign-up": typeof AuthSignUpRoute;
   "/_auth/verify-email": typeof AuthVerifyEmailRoute;
   "/_app/": typeof AppIndexRoute;
+  "/_app/clients/new": typeof AppClientsNewRoute;
   "/_app/settings/business": typeof AppSettingsBusinessRoute;
   "/_app/settings/profile": typeof AppSettingsProfileRoute;
   "/_app/settings/security": typeof AppSettingsSecurityRoute;
   "/_auth/auth/callback": typeof AuthAuthCallbackRoute;
   "/_app/clients/": typeof AppClientsIndexRoute;
   "/_app/settings/": typeof AppSettingsIndexRoute;
+  "/_app/clients/$id/edit": typeof AppClientsIdEditRoute;
   "/_app/clients/$id/": typeof AppClientsIdIndexRoute;
 }
 export interface FileRouteTypes {
@@ -165,12 +183,14 @@ export interface FileRouteTypes {
     | "/sign-in"
     | "/sign-up"
     | "/verify-email"
+    | "/clients/new"
     | "/settings/business"
     | "/settings/profile"
     | "/settings/security"
     | "/auth/callback"
     | "/clients/"
     | "/settings/"
+    | "/clients/$id/edit"
     | "/clients/$id/";
   fileRoutesByTo: FileRoutesByTo;
   to:
@@ -180,12 +200,14 @@ export interface FileRouteTypes {
     | "/sign-in"
     | "/sign-up"
     | "/verify-email"
+    | "/clients/new"
     | "/settings/business"
     | "/settings/profile"
     | "/settings/security"
     | "/auth/callback"
     | "/clients"
     | "/settings"
+    | "/clients/$id/edit"
     | "/clients/$id";
   id:
     | "__root__"
@@ -198,12 +220,14 @@ export interface FileRouteTypes {
     | "/_auth/sign-up"
     | "/_auth/verify-email"
     | "/_app/"
+    | "/_app/clients/new"
     | "/_app/settings/business"
     | "/_app/settings/profile"
     | "/_app/settings/security"
     | "/_auth/auth/callback"
     | "/_app/clients/"
     | "/_app/settings/"
+    | "/_app/clients/$id/edit"
     | "/_app/clients/$id/";
   fileRoutesById: FileRoutesById;
 }
@@ -284,6 +308,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppClientsIndexRouteImport;
       parentRoute: typeof AppRoute;
     };
+    "/_app/clients/new": {
+      id: "/_app/clients/new";
+      path: "/clients/new";
+      fullPath: "/clients/new";
+      preLoaderRoute: typeof AppClientsNewRouteImport;
+      parentRoute: typeof AppRoute;
+    };
     "/_app/settings/": {
       id: "/_app/settings/";
       path: "/";
@@ -326,6 +357,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppClientsIdIndexRouteImport;
       parentRoute: typeof AppRoute;
     };
+    "/_app/clients/$id/edit": {
+      id: "/_app/clients/$id/edit";
+      path: "/clients/$id/edit";
+      fullPath: "/clients/$id/edit";
+      preLoaderRoute: typeof AppClientsIdEditRouteImport;
+      parentRoute: typeof AppRoute;
+    };
   }
 }
 
@@ -349,14 +387,18 @@ const AppSettingsRouteRouteWithChildren =
 interface AppRouteChildren {
   AppSettingsRouteRoute: typeof AppSettingsRouteRouteWithChildren;
   AppIndexRoute: typeof AppIndexRoute;
+  AppClientsNewRoute: typeof AppClientsNewRoute;
   AppClientsIndexRoute: typeof AppClientsIndexRoute;
+  AppClientsIdEditRoute: typeof AppClientsIdEditRoute;
   AppClientsIdIndexRoute: typeof AppClientsIdIndexRoute;
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppSettingsRouteRoute: AppSettingsRouteRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
+  AppClientsNewRoute: AppClientsNewRoute,
   AppClientsIndexRoute: AppClientsIndexRoute,
+  AppClientsIdEditRoute: AppClientsIdEditRoute,
   AppClientsIdIndexRoute: AppClientsIdIndexRoute,
 };
 

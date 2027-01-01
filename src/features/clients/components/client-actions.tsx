@@ -1,6 +1,7 @@
+import { Link } from "@tanstack/react-router";
 import { useRef } from "react";
 import { ApiError } from "@/shared/api/api-error";
-import { Button } from "@/shared/ui/button";
+import { Button, buttonVariants } from "@/shared/ui/button";
 import { messageOf } from "@/shared/ui/error-message";
 import { toast } from "@/shared/ui/toast";
 import { isClientMissing, useArchiveClient, useRestoreClient } from "../api";
@@ -61,24 +62,38 @@ export const ClientActions = ({ client, onEmailInUse, onMissing }: ClientActions
     }
   };
 
+  const mainAction: ClientAction = client.status === "archived" ? "restore" : "edit";
+  const mainLast = actionsFor(client).toSorted(
+    (a, b) => Number(a === mainAction) - Number(b === mainAction),
+  );
+
   return (
     <div ref={actions} className="flex flex-wrap gap-3">
-      {actionsFor(client).map(
-        (action) =>
-          action !== "edit" && (
-            <Button
-              key={action}
-              variant={action === "restore" ? "primary" : "outline"}
-              disabled={isPending}
-              focusableWhenDisabled
-              aria-busy={isPending}
-              onClick={() => void run(action)}
-              className="data-disabled:pointer-events-none data-disabled:opacity-50"
-            >
-              {action === "archive" ? "Archive" : "Restore"}
-            </Button>
-          ),
-      )}
+      {mainLast.map((action) => {
+        const variant = action === mainAction ? "primary" : "outline";
+        return action === "edit" ? (
+          <Link
+            key={action}
+            to="/clients/$id/edit"
+            params={{ id: client.id }}
+            className={buttonVariants({ variant })}
+          >
+            Edit
+          </Link>
+        ) : (
+          <Button
+            key={action}
+            variant={variant}
+            disabled={isPending}
+            focusableWhenDisabled
+            aria-busy={isPending}
+            onClick={() => void run(action)}
+            className="data-disabled:pointer-events-none data-disabled:opacity-50"
+          >
+            {action === "archive" ? "Archive" : "Restore"}
+          </Button>
+        );
+      })}
     </div>
   );
 };
