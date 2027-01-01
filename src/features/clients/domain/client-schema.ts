@@ -48,7 +48,7 @@ export const clientSchema = z
   );
 
 export type ClientFields = z.input<typeof clientSchema>;
-type ClientValues = z.output<typeof clientSchema>;
+export type ClientValues = z.output<typeof clientSchema>;
 
 export const clientFieldsOf = (client?: Client): ClientFields => ({
   companyName: client?.companyName ?? "",

@@ -1,6 +1,6 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Outlet, createFileRoute } from "@tanstack/react-router";
-import { House } from "lucide-react";
+import { House, Users } from "lucide-react";
 import { type ComponentProps, useEffect, useState } from "react";
 import { AppBanner, useBusinessProfile } from "@/features/users";
 import { queryClient, session, useSession } from "@/shared/api/session";
@@ -10,7 +10,10 @@ import { Button } from "@/shared/ui/button";
 import { MessagePage } from "@/shared/ui/message-page";
 import { Spinner } from "@/shared/ui/spinner";
 
-const NAV: readonly NavItem[] = [{ to: "/", label: "Home", icon: House }];
+const NAV: readonly NavItem[] = [
+  { to: "/", label: "Home", icon: House },
+  { to: "/clients", label: "Clients", icon: Users },
+];
 
 const Shell = (props: Omit<ComponentProps<typeof AppShell>, "businessName">) => {
   const { data } = useBusinessProfile();

@@ -1,6 +1,7 @@
+import { Link } from "@tanstack/react-router";
 import { useLayoutEffect, useRef, useState } from "react";
 import { FilterLinks, ListStatus, LoadMore, SearchInput, SortMenu } from "@/shared/list";
-import { Button } from "@/shared/ui/button";
+import { Button, buttonVariants } from "@/shared/ui/button";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { ErrorMessage } from "@/shared/ui/error-message";
 import { PageHeader } from "@/shared/ui/page-header";
@@ -140,7 +141,14 @@ export const ClientList = ({ search, onSearchChange }: ClientListProps) => {
 
   return (
     <>
-      <PageHeader title="Clients" />
+      <PageHeader
+        title="Clients"
+        actions={
+          <Link to="/clients/new" className={buttonVariants()}>
+            New client
+          </Link>
+        }
+      />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <FilterLinks
           label="Status"

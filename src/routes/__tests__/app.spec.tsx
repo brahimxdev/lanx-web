@@ -1,5 +1,5 @@
 import { RouterProvider, createMemoryHistory } from "@tanstack/react-router";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,6 +11,7 @@ import {
   unverifiedTokensFor,
 } from "@/shared/api/session/__tests__/support";
 import { BUSINESS, answerBusiness, answerReference } from "../../../test/business";
+import { aClient, answerClients } from "../../../test/clients";
 import { API_URL, server } from "../../../test/server";
 
 beforeEach(() => {
@@ -262,6 +263,21 @@ describe("pages for anyone", () => {
     expect(screen.getByRole("button", { name: "Reload page" })).toBeInTheDocument();
     vi.doUnmock("@/shared/ui/empty-state");
   });
+});
+
+describe("the menu", () => {
+  it.each(["/clients", "/clients/new", "/clients/client-1", "/clients/client-1/edit"])(
+    "marks Clients as current on %s",
+    async (path) => {
+      answerClients([aClient()]);
+      answerRefresh(() => signedIn());
+      await open(path);
+      const menu = within(await screen.findByRole("navigation", { name: "Main" }));
+
+      expect(menu.getByRole("link", { name: "Clients" })).toHaveAttribute("aria-current", "page");
+      expect(menu.getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
+    },
+  );
 });
 
 describe("settings", () => {

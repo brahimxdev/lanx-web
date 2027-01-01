@@ -1,7 +1,8 @@
+import { Link } from "@tanstack/react-router";
 import { type ReactNode, use, useId, useState } from "react";
 import { useCountries } from "@/shared/api/reference";
 import { formatDateOnly, todayIn } from "@/shared/lib/dates";
-import { Button } from "@/shared/ui/button";
+import { buttonVariants } from "@/shared/ui/button";
 import { ErrorMessage } from "@/shared/ui/error-message";
 import { PageBanner, PageHeader } from "@/shared/ui/page-header";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -10,6 +11,7 @@ import { isClientMissing, useClient } from "../api";
 import { addressLines, mailtoHref, personName, telHref } from "../domain/client-details";
 import type { Client } from "../domain/client-schema";
 import { ClientActions } from "./client-actions";
+import { ClientLoadError } from "./client-load-error";
 import { ClientNotFound } from "./client-not-found";
 
 const COLUMNS =
@@ -156,6 +158,15 @@ const LoadedClient = ({ client, timezone, onMissing }: LoadedClientProps) => {
         <ErrorMessage
           error={null}
           message="Another active client uses this email. Change this client’s email, then restore them."
+          action={
+            <Link
+              to="/clients/$id/edit"
+              params={{ id: client.id }}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Edit client
+            </Link>
+          }
         />
       )}
       <ClientDetails client={client} timezone={timezone} />
@@ -176,23 +187,5 @@ export const ClientPage = ({ id, timezone }: ClientPageProps) => {
     return <LoadedClient client={client} timezone={timezone} onMissing={() => void refetch()} />;
   }
   if (error === null) return <ClientSkeleton />;
-  return (
-    <>
-      <PageHeader title="Client" />
-      <ErrorMessage
-        error={error}
-        action={
-          <Button
-            variant="outline"
-            onClick={({ currentTarget }) => {
-              currentTarget.closest("main")?.focus();
-              void refetch();
-            }}
-          >
-            Retry
-          </Button>
-        }
-      />
-    </>
-  );
+  return <ClientLoadError title="Client" error={error} onRetry={() => void refetch()} />;
 };

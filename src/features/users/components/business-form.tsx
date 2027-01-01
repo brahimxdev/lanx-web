@@ -1,17 +1,17 @@
-import type { UseQueryResult } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { type ReactNode, useEffect, useEffectEvent, useId, useMemo, useRef } from "react";
-import { type Control, Controller, useWatch } from "react-hook-form";
+import { useEffect, useEffectEvent } from "react";
+import { useWatch } from "react-hook-form";
 import { useCountries, useProfessions } from "@/shared/api/reference";
 import { ErrorSummary } from "@/shared/form/error-summary";
 import { FormError } from "@/shared/form/form-error";
+import { FormSection } from "@/shared/form/form-section";
+import { ReferenceField, toCountryOption } from "@/shared/form/reference-field";
 import { resetToSaved } from "@/shared/form/reset-to-saved";
 import { SubmitButton } from "@/shared/form/submit-button";
 import { useApiForm } from "@/shared/form/use-api-form";
 import { useUnsavedChanges } from "@/shared/form/use-unsaved-changes";
 import { safeRedirect } from "@/shared/lib/redirect";
 import { Button } from "@/shared/ui/button";
-import { Combobox, type ComboboxOption } from "@/shared/ui/combobox";
 import { ErrorMessage } from "@/shared/ui/error-message";
 import { Field } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
@@ -49,102 +49,8 @@ const PAIR = "grid items-start gap-x-4 gap-y-6 sm:grid-cols-2";
 
 const capitalised = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
-const Group = ({ title, children }: { readonly title: string; readonly children: ReactNode }) => {
-  const titleId = useId();
-  return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-6">
-      <h2 id={titleId} className="text-lg/7 font-semibold">
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-};
-
-interface ReferenceFieldProps<Item> {
-  readonly name: "country" | "profession";
-  readonly control: Control<BusinessFields>;
-  readonly list: UseQueryResult<readonly Item[]>;
-  readonly toOption: (item: Item) => ComboboxOption;
-  readonly error: string | undefined;
-  readonly onChange?: (value: string | null) => void;
-}
-
-const ReferenceField = <Item,>({
-  name,
-  control,
-  list: { data, isError, isFetching, refetch },
-  toOption,
-  error,
-  onChange,
-}: ReferenceFieldProps<Item>) => {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const hasTriedAgain = useRef(false);
-  const options = useMemo(() => data?.map(toOption) ?? [], [data, toOption]);
-  const isLoaded = data !== undefined;
-  const hasFailed = isError && !isLoaded;
-
-  // "Try again" goes away with the focus on it.
-  useEffect(() => {
-    if (isLoaded && hasTriedAgain.current) inputRef.current?.focus();
-  }, [isLoaded]);
-
-  return (
-    <Field
-      label={LABELS[name]}
-      error={error}
-      {...(hasFailed && {
-        description: "Couldn’t load the list.",
-        action: (
-          <Button
-            variant="ghost"
-            aria-label={`Try again to load the list for ${LABELS[name]}`}
-            disabled={isFetching}
-            focusableWhenDisabled
-            onClick={() => {
-              hasTriedAgain.current = true;
-              void refetch();
-            }}
-            className="text-link px-0 hover:bg-transparent hover:underline data-disabled:opacity-50"
-          >
-            Try again
-          </Button>
-        ),
-      })}
-    >
-      <Controller
-        control={control}
-        name={name}
-        render={({ field }) => (
-          <Combobox
-            ref={(input) => {
-              field.ref(input);
-              inputRef.current = input;
-            }}
-            // A bare code would show until its label is here.
-            value={isLoaded || hasFailed ? field.value : null}
-            onBlur={field.onBlur}
-            onChange={(value) => {
-              field.onChange(value);
-              onChange?.(value);
-            }}
-            options={options}
-            disabled={!isLoaded}
-            {...(!isLoaded && !hasFailed && { placeholder: "Loading…" })}
-          />
-        )}
-      />
-    </Field>
-  );
-};
-
 type Countries = ReturnType<typeof useCountries>;
 type Professions = ReturnType<typeof useProfessions>;
-
-const toCountryOption = ({ code, name }: NonNullable<Countries["data"]>[number]) => ({
-  value: code,
-  label: name,
-});
 
 const toProfessionOption = ({
   code,
@@ -210,7 +116,7 @@ const LoadedForm = ({ profile, countries, professions, isSetup, redirectTo }: Lo
       </ImageUpload>
       <form {...apiForm.formProps} className="flex flex-col gap-8">
         <ErrorSummary form={apiForm} labels={LABELS} />
-        <Group title="Business">
+        <FormSection title="Business">
           <div className={PAIR}>
             <Field label={LABELS.businessName} error={errors.businessName?.message}>
               <Input autoComplete="organization" {...form.register("businessName")} />
@@ -221,6 +127,7 @@ const LoadedForm = ({ profile, countries, professions, isSetup, redirectTo }: Lo
           </div>
           <div className={PAIR}>
             <ReferenceField
+              label={LABELS.profession}
               name="profession"
               control={form.control}
               list={professions}
@@ -245,8 +152,8 @@ const LoadedForm = ({ profile, countries, professions, isSetup, redirectTo }: Lo
               <Input type="tel" autoComplete="tel" {...form.register("phone")} />
             </Field>
           </div>
-        </Group>
-        <Group title="Address">
+        </FormSection>
+        <FormSection title="Address">
           <Field label={LABELS.addressLine1} error={errors.addressLine1?.message}>
             <Input autoComplete="address-line1" {...form.register("addressLine1")} />
           </Field>
@@ -266,6 +173,7 @@ const LoadedForm = ({ profile, countries, professions, isSetup, redirectTo }: Lo
               <Input autoComplete="postal-code" {...form.register("postalCode")} />
             </Field>
             <ReferenceField
+              label={LABELS.country}
               name="country"
               control={form.control}
               list={countries}
@@ -273,12 +181,12 @@ const LoadedForm = ({ profile, countries, professions, isSetup, redirectTo }: Lo
               error={errors.country?.message}
             />
           </div>
-        </Group>
-        <Group title="Tax">
+        </FormSection>
+        <FormSection title="Tax">
           <Field label={LABELS.taxId} error={errors.taxId?.message}>
             <Input {...form.register("taxId")} />
           </Field>
-        </Group>
+        </FormSection>
         <FormError form={apiForm} />
         <div className="flex flex-col gap-2 sm:flex-row">
           <SubmitButton isPending={apiForm.isPending} disabled={!isSetup && !isDirty}>

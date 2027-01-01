@@ -210,6 +210,30 @@ describe("archive and restore", () => {
     expect(screen.queryByText(EMAIL_IN_USE)).not.toBeInTheDocument();
   });
 
+  it("leads from the email in use to the form", async () => {
+    answerClients([ARCHIVED]);
+    server.use(http.post(`${ONE}/restore`, () => problem(409, "ALREADY_EXISTS")));
+    const { href } = await open();
+    await press("Restore");
+    await userEvent.click(await screen.findByRole("link", { name: "Edit client" }));
+    await title("Edit client");
+
+    expect(href()).toBe("/clients/client-1/edit");
+  });
+
+  it.each([
+    ["active", HARBOUR, ["Archive", "Edit"]],
+    ["archived", ARCHIVED, ["Edit", "Restore"]],
+  ])("puts the main action of an %s client last", async (_status, stored, names) => {
+    answerClients([stored]);
+    await open();
+    const shown = within(main())
+      .getAllByText(/^(Archive|Edit|Restore)$/)
+      .map(({ textContent }) => textContent);
+
+    expect(shown).toEqual(names);
+  });
+
   const ACTIONS = [
     { action: "Archive", path: "archive", stored: HARBOUR },
     { action: "Restore", path: "restore", stored: ARCHIVED },
