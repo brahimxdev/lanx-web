@@ -80,6 +80,21 @@ export const applyRateBps = (amount: number, bps: number): number => {
 export const sumMinor = (amounts: readonly number[]): number =>
   toMinor(amounts.reduce((total, amount) => total + toBig(amount), 0n));
 
+interface ChangedAmount {
+  readonly amount: number;
+  readonly isRounded: boolean;
+}
+
+/** Keeps the amount as typed when its currency changes: 500.00 becomes 500, not 50,000. */
+export const changeMinorUnits = (amount: number, from: number, to: number): ChangedAmount => {
+  const numerator = toBig(amount) * 10n ** BigInt(to);
+  const denominator = 10n ** BigInt(from);
+  return {
+    amount: toMinor(roundHalfEven(numerator, denominator)),
+    isRounded: numerator % denominator !== 0n,
+  };
+};
+
 const toDecimalText = (amount: number, minorUnits: number): string => {
   const minor = toBig(amount);
   const negative = minor < 0n;
