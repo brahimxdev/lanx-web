@@ -964,6 +964,102 @@ export interface paths {
         patch: operations["InvoicesController_updateInvoice"];
         trace?: never;
     };
+    "/api/v1/invoices/{id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["InvoicesController_sendInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoices/{id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["InvoicesController_voidInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/invoices/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PublicInvoicesController_viewInvoice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/invoices/{token}/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PublicInvoicesController_createDownloadUrl"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoices/{id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PaymentsController_listPayments"];
+        put?: never;
+        post: operations["PaymentsController_recordPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoices/{id}/payments/{paymentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["PaymentsController_removePayment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5177,6 +5273,385 @@ export interface operations {
                         updatedAt: string;
                     };
                 };
+            };
+        };
+    };
+    InvoicesController_sendInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        number: string;
+                        /** @enum {string} */
+                        status: "draft" | "open" | "paid" | "void";
+                        overdue: boolean;
+                        /** Format: uuid */
+                        clientId: string;
+                        /** Format: uuid */
+                        projectId: string | null;
+                        /** Format: uuid */
+                        milestoneId: string | null;
+                        currency: string;
+                        lineItems: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "milestone" | "custom";
+                            description: string;
+                            quantity: number;
+                            unitAmount: number;
+                            amount: number;
+                        }[];
+                        subtotal: number;
+                        discount: number;
+                        taxRateBps: number;
+                        tax: number;
+                        total: number;
+                        amountPaid: number;
+                        amountDue: number;
+                        /** Format: date */
+                        dueOn: string | null;
+                        notes: string | null;
+                        problems: ("no_line_items" | "zero_total" | "due_on_past")[];
+                        publicUrl: string | null;
+                        /** Format: uuid */
+                        pdfFileId: string | null;
+                        /** Format: date-time */
+                        sentAt: string | null;
+                        /** Format: date-time */
+                        viewedAt: string | null;
+                        /** Format: date-time */
+                        paidAt: string | null;
+                        /** Format: date-time */
+                        voidedAt: string | null;
+                        voidReason: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+        };
+    };
+    InvoicesController_voidInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        number: string;
+                        /** @enum {string} */
+                        status: "draft" | "open" | "paid" | "void";
+                        overdue: boolean;
+                        /** Format: uuid */
+                        clientId: string;
+                        /** Format: uuid */
+                        projectId: string | null;
+                        /** Format: uuid */
+                        milestoneId: string | null;
+                        currency: string;
+                        lineItems: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "milestone" | "custom";
+                            description: string;
+                            quantity: number;
+                            unitAmount: number;
+                            amount: number;
+                        }[];
+                        subtotal: number;
+                        discount: number;
+                        taxRateBps: number;
+                        tax: number;
+                        total: number;
+                        amountPaid: number;
+                        amountDue: number;
+                        /** Format: date */
+                        dueOn: string | null;
+                        notes: string | null;
+                        problems: ("no_line_items" | "zero_total" | "due_on_past")[];
+                        publicUrl: string | null;
+                        /** Format: uuid */
+                        pdfFileId: string | null;
+                        /** Format: date-time */
+                        sentAt: string | null;
+                        /** Format: date-time */
+                        viewedAt: string | null;
+                        /** Format: date-time */
+                        paidAt: string | null;
+                        /** Format: date-time */
+                        voidedAt: string | null;
+                        voidReason: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+        };
+    };
+    PublicInvoicesController_viewInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        number: string;
+                        /** @enum {string} */
+                        status: "draft" | "open" | "paid" | "void";
+                        overdue: boolean;
+                        currency: string;
+                        lineItems: {
+                            description: string;
+                            quantity: number;
+                            unitAmount: number;
+                            amount: number;
+                        }[];
+                        subtotal: number;
+                        discount: number;
+                        taxRateBps: number;
+                        tax: number;
+                        total: number;
+                        amountPaid: number;
+                        amountDue: number;
+                        /** Format: date */
+                        dueOn: string | null;
+                        notes: string | null;
+                        /** Format: date-time */
+                        sentAt: string | null;
+                        /** Format: date-time */
+                        paidAt: string | null;
+                        pdfReady: boolean;
+                        from: {
+                            businessName: string;
+                            legalName: string | null;
+                            email: string;
+                            taxId: string | null;
+                            address: {
+                                line1: string | null;
+                                line2: string | null;
+                                city: string | null;
+                                region: string | null;
+                                postalCode: string | null;
+                                country: string | null;
+                            };
+                            logoUrl: string | null;
+                        };
+                        to: {
+                            displayName: string;
+                            email: string;
+                            address: {
+                                line1: string | null;
+                                line2: string | null;
+                                city: string | null;
+                                region: string | null;
+                                postalCode: string | null;
+                                country: string | null;
+                            };
+                            taxId: string | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    PublicInvoicesController_createDownloadUrl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uri */
+                        url: string;
+                        /** Format: date-time */
+                        expiresAt: string;
+                    };
+                };
+            };
+        };
+    };
+    PaymentsController_listPayments: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            invoiceId: string;
+                            /** @enum {string} */
+                            provider: "manual";
+                            /** @enum {string} */
+                            method: "bank_transfer" | "mobile_money" | "card" | "cash" | "cheque" | "other";
+                            amount: number;
+                            currency: string;
+                            /** Format: date-time */
+                            paidAt: string;
+                            reference: string | null;
+                            note: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    PaymentsController_recordPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amount: number;
+                    /** @enum {string} */
+                    method: "bank_transfer" | "mobile_money" | "card" | "cash" | "cheque" | "other";
+                    paidAt: string & (string);
+                    /** @default null */
+                    reference?: string | null;
+                    /** @default null */
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        payment: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            invoiceId: string;
+                            /** @enum {string} */
+                            provider: "manual";
+                            /** @enum {string} */
+                            method: "bank_transfer" | "mobile_money" | "card" | "cash" | "cheque" | "other";
+                            amount: number;
+                            currency: string;
+                            /** Format: date-time */
+                            paidAt: string;
+                            reference: string | null;
+                            note: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                        invoice: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "draft" | "open" | "paid" | "void";
+                            amountPaid: number;
+                            amountDue: number;
+                            /** Format: date-time */
+                            paidAt: string | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    PaymentsController_removePayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
