@@ -77,6 +77,8 @@ export const useClient = (id: string) =>
       });
       return data;
     },
+    // As for the list: offline, the page must offer Retry.
+    networkMode: "always",
   });
 
 /** A 422 means "missing" only where the id is the whole input: not for a failed save. */

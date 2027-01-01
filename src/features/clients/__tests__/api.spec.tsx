@@ -130,6 +130,20 @@ describe("useClientList", () => {
   });
 });
 
+describe("useClient", () => {
+  it("fails when offline instead of waiting", async () => {
+    onlineManager.setOnline(false);
+    try {
+      server.use(http.get(`${CLIENTS}/1`, () => problem(500, "INTERNAL")));
+      const { result } = setUp(() => useClient("1"));
+
+      await waitFor(() => expect(result.current.error).not.toBeNull());
+    } finally {
+      onlineManager.setOnline(true);
+    }
+  });
+});
+
 describe("changes", () => {
   const CHANGES = [
     {

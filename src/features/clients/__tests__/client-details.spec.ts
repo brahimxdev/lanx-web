@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aClient } from "../../../../test/clients";
-import { addressLines, personName, telHref } from "../domain/client-details";
+import { addressLines, mailtoHref, personName, telHref } from "../domain/client-details";
 
 describe("addressLines", () => {
   const client = aClient({
@@ -31,6 +31,13 @@ describe("addressLines", () => {
     ]);
     expect(addressLines(aClient({ region: "Lagos State" }), null)).toEqual(["Lagos State"]);
     expect(addressLines(aClient(), null)).toEqual([]);
+  });
+});
+
+describe("mailtoHref", () => {
+  it("links an address, and can't be given other mail fields", () => {
+    expect(mailtoHref("a+b@mail.example")).toBe("mailto:a%2Bb@mail.example");
+    expect(mailtoHref("a?cc=x@mail.example")).toBe("mailto:a%3Fcc%3Dx@mail.example");
   });
 });
 

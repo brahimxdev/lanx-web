@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import type { Ref } from "react";
 import { cn } from "@/shared/lib/cn";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -18,16 +19,17 @@ const ClientRow = ({
 }) => {
   const person = personName(client);
   return (
-    <tr className="border-border border-t max-md:first:border-t-0 md:h-18">
+    <tr className="group border-border relative border-t max-md:first:border-t-0 md:h-18">
       <td className="px-4 py-3.5 md:py-3 md:pr-3 md:pl-6">
         <div className="flex items-center gap-2">
-          <span
+          <Link
+            to="/clients/$id"
+            params={{ id: client.id }}
             data-client-name
-            tabIndex={-1}
-            className="text-foreground min-w-0 truncate text-base font-semibold"
+            className="text-foreground focus-visible:after:outline-ring min-w-0 truncate text-base font-semibold group-hover:underline after:absolute after:inset-0 after:rounded-control focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2"
           >
             {client.displayName}
-          </span>
+          </Link>
           {hasBadge && <StatusBadge status={client.status} />}
         </div>
         {person !== null && (

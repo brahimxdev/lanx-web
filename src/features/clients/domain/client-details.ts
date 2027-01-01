@@ -11,6 +11,9 @@ export const addressLines = (client: Client, countryName: string | null): readon
     countryName ?? client.country,
   ].filter((line): line is string => Boolean(line));
 
+export const mailtoHref = (email: string): string =>
+  `mailto:${encodeURIComponent(email).replaceAll("%40", "@")}`;
+
 export const telHref = (phone: string): string | null => {
   const looksLikeNumber = /^[\d\s+().-]+$/.test(phone) && phone.replace(/\D/g, "").length >= 3;
   return looksLikeNumber ? `tel:${phone.replace(/[^\d+]/g, "")}` : null;
