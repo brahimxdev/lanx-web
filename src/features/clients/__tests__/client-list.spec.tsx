@@ -88,6 +88,21 @@ describe("rows", () => {
     await announced("3 clients shown");
   });
 
+  it.each(["click", "Enter"])("open their client on %s", async (how) => {
+    answerClients(ALL);
+    const { href } = await open();
+    const link = await screen.findByRole("link", { name: "Bola" });
+    if (how === "click") await userEvent.click(link);
+    else {
+      link.focus();
+      await userEvent.keyboard("{Enter}");
+    }
+
+    await screen.findByRole("heading", { level: 1, name: "Bola" });
+    expect(screen.getByRole("main")).toHaveFocus();
+    expect(href()).toBe("/clients/2");
+  });
+
   it("have a status badge under Archived and All only", async () => {
     answerClients([ADA, OLD]);
     await open();

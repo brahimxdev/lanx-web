@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ApiError, NetworkError } from "@/shared/api/api-error";
 import { formatWait } from "@/shared/lib/wait-time";
 
-const messageOf = (error: unknown): string => {
+export const messageOf = (error: unknown): string => {
   if (error instanceof ApiError && error.status === 429) {
     return error.retryAfterSeconds === null
       ? "Too many attempts. Try again later."

@@ -24,6 +24,7 @@ import { Route as AppSettingsBusinessRouteImport } from "./routes/_app/settings/
 import { Route as AppSettingsProfileRouteImport } from "./routes/_app/settings/profile";
 import { Route as AppSettingsSecurityRouteImport } from "./routes/_app/settings/security";
 import { Route as AuthAuthCallbackRouteImport } from "./routes/_auth/auth/callback";
+import { Route as AppClientsIdIndexRouteImport } from "./routes/_app/clients/$id/index";
 
 const AppRoute = AppRouteImport.update({
   id: "/_app",
@@ -98,6 +99,11 @@ const AuthAuthCallbackRoute = AuthAuthCallbackRouteImport.update({
   path: "/auth/callback",
   getParentRoute: () => AuthRoute,
 } as any);
+const AppClientsIdIndexRoute = AppClientsIdIndexRouteImport.update({
+  id: "/clients/$id/",
+  path: "/clients/$id/",
+  getParentRoute: () => AppRoute,
+} as any);
 
 export interface FileRoutesByFullPath {
   "/": typeof AppIndexRoute;
@@ -113,6 +119,7 @@ export interface FileRoutesByFullPath {
   "/auth/callback": typeof AuthAuthCallbackRoute;
   "/clients/": typeof AppClientsIndexRoute;
   "/settings/": typeof AppSettingsIndexRoute;
+  "/clients/$id/": typeof AppClientsIdIndexRoute;
 }
 export interface FileRoutesByTo {
   "/": typeof AppIndexRoute;
@@ -127,6 +134,7 @@ export interface FileRoutesByTo {
   "/auth/callback": typeof AuthAuthCallbackRoute;
   "/clients": typeof AppClientsIndexRoute;
   "/settings": typeof AppSettingsIndexRoute;
+  "/clients/$id": typeof AppClientsIdIndexRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
@@ -145,6 +153,7 @@ export interface FileRoutesById {
   "/_auth/auth/callback": typeof AuthAuthCallbackRoute;
   "/_app/clients/": typeof AppClientsIndexRoute;
   "/_app/settings/": typeof AppSettingsIndexRoute;
+  "/_app/clients/$id/": typeof AppClientsIdIndexRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
@@ -161,7 +170,8 @@ export interface FileRouteTypes {
     | "/settings/security"
     | "/auth/callback"
     | "/clients/"
-    | "/settings/";
+    | "/settings/"
+    | "/clients/$id/";
   fileRoutesByTo: FileRoutesByTo;
   to:
     | "/"
@@ -175,7 +185,8 @@ export interface FileRouteTypes {
     | "/settings/security"
     | "/auth/callback"
     | "/clients"
-    | "/settings";
+    | "/settings"
+    | "/clients/$id";
   id:
     | "__root__"
     | "/_app"
@@ -192,7 +203,8 @@ export interface FileRouteTypes {
     | "/_app/settings/security"
     | "/_auth/auth/callback"
     | "/_app/clients/"
-    | "/_app/settings/";
+    | "/_app/settings/"
+    | "/_app/clients/$id/";
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
@@ -307,6 +319,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthAuthCallbackRouteImport;
       parentRoute: typeof AuthRoute;
     };
+    "/_app/clients/$id/": {
+      id: "/_app/clients/$id/";
+      path: "/clients/$id";
+      fullPath: "/clients/$id/";
+      preLoaderRoute: typeof AppClientsIdIndexRouteImport;
+      parentRoute: typeof AppRoute;
+    };
   }
 }
 
@@ -331,12 +350,14 @@ interface AppRouteChildren {
   AppSettingsRouteRoute: typeof AppSettingsRouteRouteWithChildren;
   AppIndexRoute: typeof AppIndexRoute;
   AppClientsIndexRoute: typeof AppClientsIndexRoute;
+  AppClientsIdIndexRoute: typeof AppClientsIdIndexRoute;
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppSettingsRouteRoute: AppSettingsRouteRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
   AppClientsIndexRoute: AppClientsIndexRoute,
+  AppClientsIdIndexRoute: AppClientsIdIndexRoute,
 };
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren);
