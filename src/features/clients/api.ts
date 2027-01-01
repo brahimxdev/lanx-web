@@ -6,9 +6,9 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useEffect } from "react";
 import { ApiError } from "@/shared/api/api-error";
 import { api } from "@/shared/api/session";
+import { useRefusedCursor } from "@/shared/list/use-refused-cursor";
 import {
   type ClientListSearch,
   type ClientSort,
@@ -21,7 +21,6 @@ const listsKey = ["clients", "list"] as const;
 const detailKey = (id: string) => ["clients", "detail", id] as const;
 
 export const useClientList = (search: ClientListSearch) => {
-  const queryClient = useQueryClient();
   const status: ClientStatusFilter = search.status ?? "active";
   const sort: ClientSort = search.sort ?? "name";
   const { q } = search;
@@ -44,15 +43,7 @@ export const useClientList = (search: ClientListSearch) => {
     placeholderData: keepPreviousData,
   });
 
-  // Only a later page has a cursor, so starting again can't loop.
-  const cursorRefused =
-    query.isFetchNextPageError &&
-    query.error instanceof ApiError &&
-    query.error.code === "INVALID_CURSOR";
-
-  useEffect(() => {
-    if (cursorRefused) void queryClient.resetQueries({ queryKey, exact: true });
-  });
+  const cursorRefused = useRefusedCursor(query, queryKey);
 
   return {
     clients: query.data,
