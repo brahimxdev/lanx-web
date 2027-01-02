@@ -25,7 +25,7 @@ const ClientRow = ({
           <Link
             to="/clients/$id"
             params={{ id: client.id }}
-            data-client-name
+            data-row-title
             className="text-foreground focus-visible:after:outline-ring min-w-0 truncate text-base font-semibold group-hover:underline after:absolute after:inset-0 after:rounded-control focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2"
           >
             {client.displayName}
