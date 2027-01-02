@@ -20,6 +20,7 @@ import { Route as AuthSignUpRouteImport } from "./routes/_auth/sign-up";
 import { Route as AuthVerifyEmailRouteImport } from "./routes/_auth/verify-email";
 import { Route as AppClientsIndexRouteImport } from "./routes/_app/clients/index";
 import { Route as AppClientsNewRouteImport } from "./routes/_app/clients/new";
+import { Route as AppProposalsIndexRouteImport } from "./routes/_app/proposals/index";
 import { Route as AppSettingsIndexRouteImport } from "./routes/_app/settings/index";
 import { Route as AppSettingsBusinessRouteImport } from "./routes/_app/settings/business";
 import { Route as AppSettingsProfileRouteImport } from "./routes/_app/settings/profile";
@@ -81,6 +82,11 @@ const AppClientsNewRoute = AppClientsNewRouteImport.update({
   path: "/clients/new",
   getParentRoute: () => AppRoute,
 } as any);
+const AppProposalsIndexRoute = AppProposalsIndexRouteImport.update({
+  id: "/proposals/",
+  path: "/proposals/",
+  getParentRoute: () => AppRoute,
+} as any);
 const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
   id: "/",
   path: "/",
@@ -131,6 +137,7 @@ export interface FileRoutesByFullPath {
   "/settings/security": typeof AppSettingsSecurityRoute;
   "/auth/callback": typeof AuthAuthCallbackRoute;
   "/clients/": typeof AppClientsIndexRoute;
+  "/proposals/": typeof AppProposalsIndexRoute;
   "/settings/": typeof AppSettingsIndexRoute;
   "/clients/$id/edit": typeof AppClientsIdEditRoute;
   "/clients/$id/": typeof AppClientsIdIndexRoute;
@@ -148,6 +155,7 @@ export interface FileRoutesByTo {
   "/settings/security": typeof AppSettingsSecurityRoute;
   "/auth/callback": typeof AuthAuthCallbackRoute;
   "/clients": typeof AppClientsIndexRoute;
+  "/proposals": typeof AppProposalsIndexRoute;
   "/settings": typeof AppSettingsIndexRoute;
   "/clients/$id/edit": typeof AppClientsIdEditRoute;
   "/clients/$id": typeof AppClientsIdIndexRoute;
@@ -169,6 +177,7 @@ export interface FileRoutesById {
   "/_app/settings/security": typeof AppSettingsSecurityRoute;
   "/_auth/auth/callback": typeof AuthAuthCallbackRoute;
   "/_app/clients/": typeof AppClientsIndexRoute;
+  "/_app/proposals/": typeof AppProposalsIndexRoute;
   "/_app/settings/": typeof AppSettingsIndexRoute;
   "/_app/clients/$id/edit": typeof AppClientsIdEditRoute;
   "/_app/clients/$id/": typeof AppClientsIdIndexRoute;
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | "/settings/security"
     | "/auth/callback"
     | "/clients/"
+    | "/proposals/"
     | "/settings/"
     | "/clients/$id/edit"
     | "/clients/$id/";
@@ -206,6 +216,7 @@ export interface FileRouteTypes {
     | "/settings/security"
     | "/auth/callback"
     | "/clients"
+    | "/proposals"
     | "/settings"
     | "/clients/$id/edit"
     | "/clients/$id";
@@ -226,6 +237,7 @@ export interface FileRouteTypes {
     | "/_app/settings/security"
     | "/_auth/auth/callback"
     | "/_app/clients/"
+    | "/_app/proposals/"
     | "/_app/settings/"
     | "/_app/clients/$id/edit"
     | "/_app/clients/$id/";
@@ -315,6 +327,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppClientsNewRouteImport;
       parentRoute: typeof AppRoute;
     };
+    "/_app/proposals/": {
+      id: "/_app/proposals/";
+      path: "/proposals";
+      fullPath: "/proposals/";
+      preLoaderRoute: typeof AppProposalsIndexRouteImport;
+      parentRoute: typeof AppRoute;
+    };
     "/_app/settings/": {
       id: "/_app/settings/";
       path: "/";
@@ -389,6 +408,7 @@ interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute;
   AppClientsNewRoute: typeof AppClientsNewRoute;
   AppClientsIndexRoute: typeof AppClientsIndexRoute;
+  AppProposalsIndexRoute: typeof AppProposalsIndexRoute;
   AppClientsIdEditRoute: typeof AppClientsIdEditRoute;
   AppClientsIdIndexRoute: typeof AppClientsIdIndexRoute;
 }
@@ -398,6 +418,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppClientsNewRoute: AppClientsNewRoute,
   AppClientsIndexRoute: AppClientsIndexRoute,
+  AppProposalsIndexRoute: AppProposalsIndexRoute,
   AppClientsIdEditRoute: AppClientsIdEditRoute,
   AppClientsIdIndexRoute: AppClientsIdIndexRoute,
 };

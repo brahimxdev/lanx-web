@@ -1,6 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { useLayoutEffect, useRef, useState } from "react";
-import { FilterLinks, ListStatus, LoadMore, SearchInput, SortMenu } from "@/shared/list";
+import { useRef } from "react";
+import {
+  FilterLinks,
+  ListStatus,
+  LoadMore,
+  SearchInput,
+  SortMenu,
+  useAnsweredSearch,
+  useFocusAfterMore,
+} from "@/shared/list";
 import { Button, buttonVariants } from "@/shared/ui/button";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { ErrorMessage } from "@/shared/ui/error-message";
@@ -64,32 +72,14 @@ export const ClientList = ({ search, onSearchChange }: ClientListProps) => {
   const list = useClientList(search);
   const { clients } = list;
   const searchBox = useRef<HTMLInputElement>(null);
-  const results = useRef<HTMLElement>(null);
-  const table = useRef<HTMLTableElement>(null);
-  const more = useRef<HTMLDivElement>(null);
-  const countBefore = useRef<number | null>(null);
-
-  // While other results load, the old rows keep the words of the search they answer.
-  const [answered, setAnswered] = useState(search);
-  if (!list.isPlaceholderData && answered !== search) setAnswered(search);
-  const shown = list.isPlaceholderData ? answered : search;
-
-  useLayoutEffect(() => {
-    const before = countBefore.current;
-    if (before === null || list.isFetchingNextPage) return;
-    countBefore.current = null;
-    const { activeElement } = document;
-    const hasMovedOn = activeElement !== document.body && !more.current?.contains(activeElement);
-    if (hasMovedOn || list.isFetchNextPageError) return;
-    const names = table.current?.querySelectorAll<HTMLElement>("[data-client-name]");
-    (names?.[before] ?? results.current)?.focus();
-  }, [clients, list.isFetchingNextPage, list.isFetchNextPageError]);
+  const { results, table, more, rememberCount } = useFocusAfterMore(list, clients?.length ?? 0);
+  const shown = useAnsweredSearch(search, list.isPlaceholderData);
 
   const change = (changes: Record<string, string>, replace = false) =>
     onSearchChange(clientListSearch({ ...search, ...changes }), { replace });
 
   const loadMore = () => {
-    countBefore.current = clients?.length ?? 0;
+    rememberCount();
     void list.fetchNextPage();
   };
 

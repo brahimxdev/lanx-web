@@ -74,6 +74,13 @@ export const answerReference = () =>
       HttpResponse.json({
         data: [
           { code: "JPY", name: "Japanese Yen", symbol: "¥", narrowSymbol: "¥", minorUnits: 0 },
+          {
+            code: "KWD",
+            name: "Kuwaiti Dinar",
+            symbol: "KWD",
+            narrowSymbol: "KWD",
+            minorUnits: 3,
+          },
           { code: "USD", name: "US Dollar", symbol: "$", narrowSymbol: "$", minorUnits: 2 },
         ],
       }),

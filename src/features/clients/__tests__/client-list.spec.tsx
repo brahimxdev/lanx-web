@@ -37,7 +37,7 @@ const names = () =>
   screen
     .queryAllByRole("row")
     .slice(1)
-    .map((row) => row.querySelector("[data-client-name]")?.textContent);
+    .map((row) => row.querySelector("[data-row-title]")?.textContent);
 const shows = (...expected: string[]) => waitFor(() => expect(names()).toEqual(expected));
 const button = (name: string) => screen.findByRole("button", { name });
 const sortButton = (choice: string) =>

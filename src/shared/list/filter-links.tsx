@@ -15,7 +15,7 @@ export const FilterLinks = <Value extends string>({
   linkFor,
 }: FilterLinksProps<Value>) => (
   <nav aria-label={label}>
-    <ul className="flex md:gap-1">
+    <ul className="flex flex-wrap md:gap-1">
       {choices.map((choice) => (
         <li key={choice.value}>
           <Link
